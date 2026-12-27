@@ -151,17 +151,13 @@ const schritt = (sp, wer, n, art, rempler = false) => {
 const wuerfle = () => {
   if (s.phase !== "wuerfeln") return;
   clearTimeout(schluss);
-  const zahl = 1 + zufall(6), muh = s.begl[0].wer === s.lauf.wer && zufall(2) === 0, { wer, art } = s.lauf, sp = structuredClone(s.sp), alt = sp.map(p => p.pos), ich = sp[wer], er = sp[1 - wer];
-  const e = art === "duell" ? EREIGNISSE[s.ev] : { wurf: "vor", mal: s.buff.doppel ? 2 : 1 };
-  let n = (zahl + (muh ? KUHPLUS : 0)) * e.mal, lauf = { wer, art, rest: 0, halt: false }, zusatz = e.mal > 1 && e.wurf === "vor" ? "doppelt" : "";
+  const zahl = 1 + zufall(6), muh = s.begl[0].wer === s.lauf.wer && zufall(2) === 0, { wer, art } = s.lauf, sp = structuredClone(s.sp), alt = sp.map(p => p.pos), ich = sp[wer];
+  const e = art === "duell" ? EREIGNISSE[s.ev] : { mal: s.buff.doppel ? 2 : 1 };
+  let n = (zahl + (muh ? KUHPLUS : 0)) * e.mal, zusatz = e.mal > 1 ? "doppelt" : "";
   if (ich.bremse) { n = Math.ceil(n / 2); ich.bremse = false; zusatz = zusatz ? "" : "halbiert"; }
   const fund = s.begl[1].wer === wer && zufall(2) === 0;
   if (fund) ich.muenzen += BENNYFUND;
-  let info = `${ich.name} läuft ${n} ${n === 1 ? "Feld" : "Felder"} vor`;
-  if (e.wurf === "vor" && ich.pos >= TOR) { ich.muenzen += n; info = `${ich.name} steht an der Barriere und bekommt dafür ${n} Münzen`; }
-  else if (e.wurf === "vor") lauf = schritt(sp, wer, n, art, art === "frage" && !!s.buff.rempler);
-  else if (e.wurf === "zurueck") { er.pos = Math.max(0, er.pos - n); info = `${er.name} wird ${n} ${n === 1 ? "Feld" : "Felder"} zurückgespült`; }
-  else { ich.muenzen += n; info = `${ich.name} bekommt ${n} Münzen`; }
+  const info = `${ich.name} läuft ${n} ${n === 1 ? "Feld" : "Felder"} vor`, lauf = schritt(sp, wer, n, art, art === "frage" && !!s.buff.rempler);
   setze({ phase: "wurf", zahl, muh, fund, info: (muh ? `Die Kuh gibt +${KUHPLUS}! ` : "") + (fund ? `Benny findet ${BENNYFUND} Münzen! ` : "") + info + (zusatz ? ` (${zusatz})` : ""), alt, sp, lauf, buff: {} });
 };
 const nachLauf = () => {
@@ -196,7 +192,7 @@ const angekommen = (neu = s.sp) => {   // Feldwirkung, wenn man nach einer Kateg
   if (sp.some(p => p.pos >= ZIEL) || s.lauf.art === "duell") return weiter(sp);
   if (s.lauf.art === "karte") return setze({ phase: "wahl", sp });
   if (p.pos && p.pos === sp[1 - s.dran].pos && sp.every(p => p.muenzen > 0)) return setze({ phase: "einsatz", einsatz: [0, 0], sp });   // Münzduell statt Feldwirkung
-  if (artF === "gruen") { const stapel = EREIGNISSE.flatMap((e, i) => Array(e.gew).fill(i)); return setze({ phase: "karte", ev: stapel[zufall(stapel.length)], sp, ...(schaetzDran() ? zieheSchaetz() : { schaetz: null }) }); }
+  if (artF === "gruen") { const stapel = EREIGNISSE.flatMap((e, i) => !e.geht || e.geht(...sp) ? Array(e.gew).fill(i) : []); return setze({ phase: "karte", ev: stapel[zufall(stapel.length)], sp, ...(schaetzDran() ? zieheSchaetz() : { schaetz: null }) }); }
   const delta = artF === "blau" ? BLAU : -Math.min(ROT, p.muenzen);
   p.muenzen += delta; setze({ phase: "feld", art: artF, delta, sp });
 };
@@ -267,10 +263,18 @@ const duellTipp = (i, tipp, ms) => {
   else if (tipp === 0) sitz.modus === "online" ? duellSpaeter(werte, 1300) : werte();   // online kurz warten, falls der andere schneller war
 };
 const pruefeGegner = () => { const g = gegnerAntwort; if (duell?.schaetz) { if (!duell.a[1 - sitz.ich] && g && g.n === duell.z.n && Number.isInteger(g.tipp) && g.tipp >= -1 && g.tipp < 1e9 && Number.isFinite(g.ms)) schaetzTipp(1 - sitz.ich, g.tipp, g.ms); } else if (duell?.offen && g && g.n === duell.z.n && Number.isInteger(g.tipp) && g.tipp >= 0 && g.tipp < 4 && Number.isFinite(g.ms)) duellTipp(1 - sitz.ich, g.tipp, g.ms); };
+// Wer nach dem Duell laufen darf, würfelt. An der Barriere geht das nicht, dort gibt es stattdessen Münzen.
+const duellWurf = (z, w) => w >= 0 && !!EREIGNISSE[z.ev].wurf && z.sp[w].pos < TOR;
+const duellLohn = (z, w, sp) => {
+  const e = EREIGNISSE[z.ev];
+  if (duellWurf(z, w)) return "darf würfeln";
+  if (e.wurf) { sp[w].muenzen += TROST; return `steht an der Barriere und bekommt ${TROST} Münzen`; }
+  return e.tu(sp[w], sp[1 - w], z.einsatz[1 - w]);
+};
 const werte = () => {
   const a = duell.a, z = duell.z, richtig = [0, 1].filter(i => a[i]?.tipp === 0).sort((x, y) => a[x].ms - a[y].ms);
   const w = richtig[0] ?? -1, sp = structuredClone(z.sp), alt = sp.map(p => p.pos);
-  const info = w < 0 ? "" : EREIGNISSE[z.ev].wurf ? "darf würfeln" : EREIGNISSE[z.ev].tu(sp[w], sp[1 - w], z.einsatz[1 - w]);
+  const info = w < 0 ? "" : duellLohn(z, w, sp);
   duellAus();
   setze({ phase: "duellende", sieger: w, info, alt, sp });
 };
@@ -294,7 +298,7 @@ const schaetzTipp = (i, tipp, ms) => {   // tipp -1: nichts eingegeben
 const werteSchaetz = () => {
   const { z, a } = duell, wahr = SCHAETZFRAGEN[z.schaetz].zahl, tipps = a.map(x => x?.tipp ?? -1), weit = i => Math.abs(tipps[i] - wahr);
   const w = [0, 1].filter(i => tipps[i] >= 0).sort((x, y) => weit(x) - weit(y) || a[x].ms - a[y].ms)[0] ?? -1, sp = structuredClone(z.sp), alt = sp.map(p => p.pos);
-  const info = w < 0 ? "" : EREIGNISSE[z.ev].wurf ? "darf würfeln" : EREIGNISSE[z.ev].tu(sp[w], sp[1 - w], z.einsatz[1 - w]);
+  const info = w < 0 ? "" : duellLohn(z, w, sp);
   duellAus();
   setze({ phase: "duellende", sieger: w, info, alt, sp, tipps });
 };
@@ -495,7 +499,7 @@ const zeige = async (z, g) => {
     $("dock").innerHTML = `<p class="big">${z.sieger < 0 ? z.ev === MUENZDUELL ? "Beide behalten ihren Einsatz" : "Keine Punkte in dieser Runde" : `${esc(z.sp[z.sieger].name)} gewinnt das Duell`}</p>`;
     await pause(z.schaetz === null ? 3000 : 5000); if (g !== gen) return;
     modal(""); await laufeAlle(); await pause(300); if (g !== gen) return;
-    if (steuere(z) && s === z) z.sieger >= 0 && EREIGNISSE[z.ev].wurf ? setze({ phase: "wuerfeln", lauf: { wer: z.sieger, art: "duell", rest: 0, halt: false } }) : weiter();
+    if (steuere(z) && s === z) duellWurf(z, z.sieger) ? setze({ phase: "wuerfeln", lauf: { wer: z.sieger, art: "duell", rest: 0, halt: false } }) : weiter();
   } else if (z.phase === "aktion") {
     piep(659, 880, 1047);
     $("dock").innerHTML = `<p class="big">${name} setzt eine Karte ein</p>`;
