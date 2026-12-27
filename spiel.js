@@ -21,7 +21,7 @@ const ICONS = {
   literatur: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1M12 6v14",
   essen: "M6 3v6q0 2 2 2t2-2V3M8 3v18M17 21V3c-3 2-4 6-3 10h3",
   weltraum: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M7.5 14C2 18 2 20 5 19c5-1 13-8 14-12 1-3-2-2-5 0",
-  spiele: "M7 8h10q4 0 5 7t-4 4l-3-4H9l-3 4q-5 3-4-4t5-7M7 10v4M5 12h4M16 11h.01M18 13h.01",
+  spiele: "M7 8h10q4 0 5 7t-4 4l-3-4H9l-3 4q-5 3-4-4t5-7M7 10v4M5 12h4M16 11h.01M18 13h.01", erotik: "M12 20Q2 13 3 8q1-4 5-4 3 0 4 3 1-3 4-3 4 0 5 4 1 5-9 12",
 };
 const bild = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, icon = k => bild(ICONS[k.id]);
 const MUENZE = `<svg class="mz" viewBox="0 0 20 20" aria-label="Münzen"><circle cx="10" cy="10" r="9" fill="#ffc91f" stroke="#c98a00" stroke-width="2"/><path d="M10 6v8" stroke="#c98a00" stroke-width="3" stroke-linecap="round"/></svg>`;
@@ -37,24 +37,29 @@ zeigTon();
 let sitz = lies(sessionStorage, "qp-spiel");           // {modus:"lokal"|"bot"|"online", ich, id, s}
 let menue = Object.assign({ modus: "lokal", namen: ["Spieler 1", "Spieler 2"], figs: [0, 2] }, lies(localStorage, "qp-menue"));
 let s = null, gen = 0, wartend = null, laeuft = false, schluss = 0, still = 0, abo = null;
-let db = null, dbStand = "laden", gesehen = lies(localStorage, "qp-fragen") || [];
+let db = null, dbStand = "laden", gesehen = lies(localStorage, "qp-fragen2") || [];
 
 const angebot = () => mische(KATEGORIEN.map((_, i) => i)).slice(0, 3);
 const neuesSpiel = (spieler, dran, seq = 0) => ({ seq: seq + 1, n: Math.random(), phase: "wahl", dran, kat: angebot(), weg: [], buff: {}, genutzt: false, sp: spieler.map(p => ({ name: p.name, fig: p.fig, pos: 0, ok: 0, alle: 0, muenzen: STARTMUENZEN, karten: [], bremse: false })) });
-const steuere = z => sitz.modus !== "online" || z.dran === sitz.ich;
-const binIch = z => sitz.modus === "lokal" || (sitz.modus === "bot" ? z.dran === 0 : z.dran === sitz.ich);
+// Wer gerade handeln muss: beim Würfeln und im Laden kann das nach einem Duell auch der andere Spieler sein
+const akteur = z => ["wuerfeln", "laden"].includes(z.phase) ? z.lauf.wer : z.dran;
+const steuere = z => sitz.modus !== "online" || akteur(z) === sitz.ich;
+const binIch = z => sitz.modus === "lokal" || (sitz.modus === "bot" ? akteur(z) === 0 : akteur(z) === sitz.ich);
 
 // Daten anderer Spieler nur in erwarteter Form übernehmen
 const pruefe = z => {
   try {
     const ganz = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
-    if (!z || !ganz(z.seq, 1e9) || !["wahl", "frage", "ergebnis", "feld", "laden", "karte", "duell", "duellende", "aktion", "ende"].includes(z.phase) || !ganz(z.dran, 1) || z.sp?.length !== 2) return null;
-    if (!z.sp.every(p => typeof p.name === "string" && ganz(p.fig, 3) && ganz(p.pos, ZIEL) && ganz(p.ok, 999) && ganz(p.alle, 999) && ganz(p.muenzen, 9999) && Array.isArray(p.karten) && p.karten.length <= MAXKARTEN && p.karten.every(k => ganz(k, KARTEN.length - 1)))) return null;
+    if (!z || !ganz(z.seq, 1e9) || !["wahl", "frage", "ergebnis", "wuerfeln", "wurf", "lauf", "feld", "laden", "karte", "duell", "duellende", "aktion", "ende"].includes(z.phase) || !ganz(z.dran, 1) || z.sp?.length !== 2) return null;
+    if (!z.sp.every(p => typeof p.name === "string" && ganz(p.fig, Brett.FIGUREN.length - 1) && ganz(p.pos, ZIEL) && ganz(p.ok, 999) && ganz(p.alle, 999) && ganz(p.muenzen, 9999) && Array.isArray(p.karten) && p.karten.length <= MAXKARTEN && p.karten.every(k => ganz(k, KARTEN.length - 1)))) return null;
     if (!z.buff || typeof z.buff !== "object") return null;
     if (z.kat?.length !== 3 || !z.kat.every(k => ganz(k, KATEGORIEN.length - 1)) || !Array.isArray(z.weg)) return null;
     if (["frage", "ergebnis", "duell", "duellende"].includes(z.phase) && !(z.f?.length === 2 && KATEGORIEN[z.f[0]]?.fragen[z.f[1]] && [...z.ord].sort().join() === "0,1,2,3")) return null;
-    if (["ergebnis", "duellende", "aktion"].includes(z.phase) && !(z.alt?.length === 2 && z.alt.every(p => ganz(p, ZIEL)))) return null;
-    if (z.phase === "ergebnis" && !(ganz(z.plus, ZIEL) && Number.isInteger(z.tipp))) return null;
+    if (["wurf", "lauf", "duellende", "aktion"].includes(z.phase) && !(z.alt?.length === 2 && z.alt.every(p => ganz(p, ZIEL)))) return null;
+    if (z.phase === "ergebnis" && !Number.isInteger(z.tipp)) return null;
+    if ((["wuerfeln", "wurf", "lauf", "laden"].includes(z.phase) || (z.phase === "aktion" && z.lauf)) && !(z.lauf && ganz(z.lauf.wer, 1) && ganz(z.lauf.rest, ZIEL) && ["frage", "duell", "karte"].includes(z.lauf.art))) return null;
+    if (z.phase === "wurf" && !(ganz(z.zahl, 6) && z.zahl > 0 && typeof z.info === "string")) return null;
+    if (["wuerfeln", "wurf"].includes(z.phase) && z.lauf.art === "duell" && !ganz(z.ev, EREIGNISSE.length - 1)) return null;
     if (z.phase === "frage" && !(Array.isArray(z.zu) && z.zu.every(i => ganz(i, 3)))) return null;
     if (z.phase === "feld" && !(Number.isInteger(z.delta) && ["blau", "rot"].includes(z.art))) return null;
     if (z.phase === "laden" && !(z.ware?.length === 3 && z.ware.every(k => ganz(k, KARTEN.length - 1)))) return null;
@@ -98,7 +103,7 @@ const ziehe = k => {   // eine noch nicht gestellte Frage aus Kategorie k
   const frisch = frei.filter(i => !gesehen.includes(key(i)));   // lieber Fragen, die auf diesem Gerät noch nicht dran waren
   if (!frisch.length) gesehen = gesehen.filter(x => !alle.some(i => key(i) === x));
   const pool = frisch.length ? frisch : frei, q = pool[zufall(pool.length)];
-  gesehen.push(key(q)); merke(localStorage, "qp-fragen", gesehen);
+  gesehen.push(key(q)); merke(localStorage, "qp-fragen2", gesehen);
   return { f: [k, q], ord: mische([0, 1, 2, 3]), weg: [...s.weg, key(q)] };
 };
 const waehle = k => {
@@ -110,36 +115,64 @@ const antworte = tipp => {   // tipp: Index der Originalantwort, 0 ist richtig, 
   if (s.phase !== "frage") return;
   clearTimeout(schluss);
   if (tipp > 0 && s.buff.chance) return setze({ phase: "frage", zu: [...s.zu, tipp], buff: { ...s.buff, chance: false }, zweite: true });
-  const sp = structuredClone(s.sp), p = sp[s.dran], alt = sp.map(p => p.pos);
-  let plus = 0;
-  p.alle++;
-  if (tipp === 0) { p.ok++; plus = SCHRITTE * (s.buff.doppel ? 2 : 1); if (p.bremse) { plus /= 2; p.bremse = false; } vor(p, plus); }
-  setze({ phase: "ergebnis", tipp, plus, alt, sp, buff: {}, zweite: false });
+  const sp = structuredClone(s.sp), p = sp[s.dran];
+  p.alle++; if (tipp === 0) p.ok++;
+  setze({ phase: "ergebnis", tipp, sp, buff: tipp === 0 ? s.buff : {}, zweite: false });
 };
-const nachZug = () => {   // was das Feld macht, auf dem man nach einer richtigen Antwort landet
-  const sp = structuredClone(s.sp), p = sp[s.dran], art = feldArt(p.pos);
-  if (!s.plus || p.pos >= ZIEL) return weiter();
-  if (art === "pink") return setze({ phase: "laden", ware: mische(KARTEN.map((_, i) => i)).slice(0, 3) });
-  if (art === "gruen") { const stapel = EREIGNISSE.flatMap((e, i) => Array(e.gew).fill(i)); return setze({ phase: "karte", ev: stapel[zufall(stapel.length)] }); }
-  const delta = art === "blau" ? BLAU : -Math.min(ROT, p.muenzen);
-  p.muenzen += delta; setze({ phase: "feld", art, delta, sp });
+// Läuft n Felder, hält aber am nächsten Laden an. rest = Schritte, die danach noch fehlen.
+// Mit der Karte Rempler fliegt der Gegner 2 Felder zurück, sobald man ihn trifft oder überholt.
+const schritt = (sp, wer, n, art, rempler = false) => {
+  const p = sp[wer], er = sp[1 - wer], von = p.pos, ziel = Math.min(ZIEL, p.pos + n), halt = LAEDEN.map(l => l[0]).find(k => k > p.pos && k <= ziel);
+  p.pos = halt ?? ziel;
+  const erwischt = rempler && von < er.pos && p.pos >= er.pos;
+  if (erwischt) er.pos = Math.max(0, er.pos - 2);
+  return { wer, art, rest: ziel - p.pos, halt: halt !== undefined, rempler: rempler && !erwischt, erwischt };
+};
+const wuerfle = () => {
+  if (s.phase !== "wuerfeln") return;
+  clearTimeout(schluss);
+  const zahl = 1 + zufall(6), { wer, art } = s.lauf, sp = structuredClone(s.sp), alt = sp.map(p => p.pos), ich = sp[wer], er = sp[1 - wer];
+  const e = art === "duell" ? EREIGNISSE[s.ev] : { wurf: "vor", mal: s.buff.doppel ? 2 : 1 };
+  let n = zahl * e.mal, lauf = { wer, art, rest: 0, halt: false }, zusatz = e.mal > 1 && e.wurf === "vor" ? "doppelt" : "";
+  if (ich.bremse) { n = Math.ceil(n / 2); ich.bremse = false; zusatz = zusatz ? "" : "halbiert"; }
+  let info = `${ich.name} läuft ${n} ${n === 1 ? "Feld" : "Felder"} vor`;
+  if (e.wurf === "vor") lauf = schritt(sp, wer, n, art, art === "frage" && !!s.buff.rempler);
+  else if (e.wurf === "zurueck") { er.pos = Math.max(0, er.pos - n); info = `${er.name} wird ${n} ${n === 1 ? "Feld" : "Felder"} zurückgespült`; }
+  else { ich.muenzen += n; info = `${ich.name} bekommt ${n} Münzen`; }
+  setze({ phase: "wurf", zahl, info: info + (zusatz ? ` (${zusatz})` : ""), alt, sp, lauf, buff: {} });
+};
+const nachLauf = () => s.sp[s.lauf.wer].pos < ZIEL && s.lauf.halt ? setze({ phase: "laden", ware: mische(KARTEN.map((_, i) => i)).slice(0, 3) }) : angekommen();
+const nachLaden = sp => {   // nach dem Einkauf die restlichen Schritte laufen
+  const { wer, art, rest, rempler } = s.lauf, alt = sp.map(p => p.pos);
+  if (!rest) return angekommen(sp);
+  const lauf = schritt(sp, wer, rest, art, rempler);
+  setze({ phase: "lauf", alt, sp, lauf });
+};
+const angekommen = (neu = s.sp) => {   // Feldwirkung, wenn man nach einer Kategorie-Frage ankommt
+  const sp = structuredClone(neu), p = sp[s.dran], artF = feldArt(p.pos);
+  if (sp.some(p => p.pos >= ZIEL) || s.lauf.art === "duell") return weiter(sp);
+  if (s.lauf.art === "karte") return setze({ phase: "wahl", sp });
+  if (artF === "gruen") { const stapel = EREIGNISSE.flatMap((e, i) => Array(e.gew).fill(i)); return setze({ phase: "karte", ev: stapel[zufall(stapel.length)], sp }); }
+  const delta = artF === "blau" ? BLAU : -Math.min(ROT, p.muenzen);
+  p.muenzen += delta; setze({ phase: "feld", art: artF, delta, sp });
 };
 const kaufe = k => {   // k = null: nichts kaufen
   if (s.phase !== "laden") return;
   clearTimeout(schluss);
-  if (k === null) return weiter();
-  const sp = structuredClone(s.sp), p = sp[s.dran];
+  const sp = structuredClone(s.sp), p = sp[s.lauf.wer];
+  if (k === null) return nachLaden(sp);
   if (p.muenzen < KARTEN[k].preis || p.karten.length >= MAXKARTEN) return;
   p.muenzen -= KARTEN[k].preis; p.karten.push(k); piep(880, 1175);
-  weiter(sp);
+  nachLaden(sp);
 };
+const nutzbar = (z, platz) => { const k = KARTEN[z.sp[z.dran].karten[platz]]; return !!k && (!k.geht || k.geht(z.sp[z.dran], z.sp[1 - z.dran])); };
 const benutze = platz => {
-  if (s.phase !== "wahl" || s.genutzt) return;
+  if (s.phase !== "wahl" || s.genutzt || !nutzbar(s, platz)) return;
   clearTimeout(schluss);
   const sp = structuredClone(s.sp), alt = sp.map(p => p.pos), buff = { ...s.buff }, [k] = sp[s.dran].karten.splice(platz, 1);
   if (k === undefined) return;
   KARTEN[k].tu(sp[s.dran], sp[1 - s.dran], buff);
-  setze({ phase: "aktion", karte: k, sp, alt, buff, genutzt: true });
+  setze({ phase: "aktion", karte: k, lauf: KARTEN[k].lauf ? schritt(sp, s.dran, KARTEN[k].lauf, "karte") : null, sp, alt, buff, genutzt: true });
 };
 const weiter = (sp = s.sp) => {
   const w = sp.findIndex(p => p.pos >= ZIEL);
@@ -168,7 +201,7 @@ const pruefeGegner = () => { const g = gegnerAntwort; if (duell?.offen && g && g
 const werte = () => {
   const a = duell.a, z = duell.z, richtig = [0, 1].filter(i => a[i]?.tipp === 0).sort((x, y) => a[x].ms - a[y].ms);
   const w = richtig[0] ?? -1, sp = structuredClone(z.sp), alt = sp.map(p => p.pos);
-  const info = w < 0 ? "" : EREIGNISSE[z.ev].tu(sp[w], sp[1 - w]);
+  const info = w < 0 ? "" : EREIGNISSE[z.ev].wurf ? "darf würfeln" : EREIGNISSE[z.ev].tu(sp[w], sp[1 - w]);
   duellAus();
   setze({ phase: "duellende", sieger: w, info, alt, sp });
 };
@@ -204,8 +237,9 @@ const zeigeDuell = z => {
 let toastUhr;
 const toast = t => { $("toast").textContent = t; $("toast").classList.add("show"); clearTimeout(toastUhr); toastUhr = setTimeout(() => $("toast").classList.remove("show"), 2600); };
 const hud = (z, alt) => {
-  $("hud").innerHTML = z.sp.map((p, i) => { const rest = ZIEL - (alt ? alt[i] : p.pos); return `<div class="pl ${z.dran === i && z.phase !== "ende" ? "on" : ""} ${Netz && sitz?.modus === "online" && !fern[i] ? "fern" : ""}" style="--c:${FARBEN[i]}">${Brett.portrait(p.fig, i)}<div><b>${esc(p.name)}</b><span>${MUENZE}<strong>${p.muenzen}</strong> ${rest ? `noch ${rest}<span class="lang"> Felder</span>` : "im Ziel"}</span>${Netz && sitz?.modus === "online" && !fern[i] ? `<span class="weg">offline</span>` : ""}${p.karten.length || p.bremse ? `<div class="minis">${p.karten.map(k => `<i style="--k:${KARTEN[k].farbe}" title="${KARTEN[k].name}">${bild(KARTEN[k].bild)}</i>`).join("")}${p.bremse ? "<em>klebt fest</em>" : ""}</div>` : ""}</div></div>`; }).join("");
+  $("hud").innerHTML = z.sp.map((p, i) => { const rest = ZIEL - (alt ? alt[i] : p.pos); return `<div class="pl ${akteur(z) === i && z.phase !== "ende" ? "on" : ""} ${Netz && sitz?.modus === "online" && !fern[i] ? "fern" : ""}" style="--c:${FARBEN[i]}">${Brett.portrait(p.fig, i)}<div><b>${esc(p.name)}</b><span>${MUENZE}<strong>${p.muenzen}</strong> ${rest ? `noch ${rest}<span class="lang"> Felder</span>` : "im Ziel"}</span>${Netz && sitz?.modus === "online" && !fern[i] ? `<span class="weg">offline</span>` : ""}${p.karten.length || p.bremse ? `<div class="minis">${p.karten.map(k => `<i style="--k:${KARTEN[k].farbe}" title="${KARTEN[k].name}">${bild(KARTEN[k].bild)}</i>`).join("")}${p.bremse ? "<em>klebt fest</em>" : ""}</div>` : ""}</div></div>`; }).join("");
 };
+const wuerfelBild = n => { const p = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n]; return `<svg viewBox="0 0 100 100" role="img" aria-label="Würfel zeigt ${n}"><defs><linearGradient id="wf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9caa4"/></linearGradient></defs><rect x="5" y="8" width="90" height="90" rx="20" fill="#7d6a42"/><rect x="5" y="3" width="90" height="90" rx="20" fill="url(#wf)"/>${p.map(i => `<circle cx="${26 + (i % 3) * 24}" cy="${24 + Math.floor(i / 3) * 24}" r="8.5" fill="${n === 1 ? "#b9252f" : "#12303c"}"/>`).join("")}</svg>`; };
 const karteHtml = (k, extra = "") => `<div class="karte" style="--k:${k.farbe || "#1f5a43"}">${bild(k.bild)}<b>${k.name}</b><p>${k.text}</p>${extra}</div>`;
 const modal = (html, klasse = "") => { const m = $("modal"); m.classList.remove("voll"); m.hidden = !html; m.innerHTML = html ? `<div class="card ${klasse}" role="dialog" aria-modal="true">${html}</div>` : ""; return m; };
 const genitiv = z => esc(z.sp[z.dran].name);
@@ -214,17 +248,18 @@ const frageHtml = z => {
   const k = KATEGORIEN[z.f[0]], q = k.fragen[z.f[1]], fertig = z.phase !== "frage";
   return `<div class="qhead" style="--c:${FARBEN[z.dran]};--k:${k.farbe}"><span class="tag">${esc(k.name)}</span><span class="who">${z.phase === "duellende" ? EREIGNISSE[z.ev].name : z.zweite ? "Zweite Chance!" : `${genitiv(z)} antwortet`}</span></div>
   <h2 id="frageText">${esc(q.f)}</h2>
-  ${fertig ? `<p class="big res" style="color:var(--${(z.phase === "duellende" ? z.sieger >= 0 : z.tipp === 0) ? "ok" : "bad"})">${z.phase === "duellende" ? (z.sieger < 0 ? "Niemand hatte recht" : `${esc(z.sp[z.sieger].name)} ${esc(z.info.slice(0, 90))}`) : z.tipp === 0 ? `Richtig! ${z.plus} Felder vor` : z.tipp < 0 ? "Zeit abgelaufen" : "Leider falsch"}</p>`
+  ${fertig ? `<p class="big res" style="color:var(--${(z.phase === "duellende" ? z.sieger >= 0 : z.tipp === 0) ? "ok" : "bad"})">${z.phase === "duellende" ? (z.sieger < 0 ? "Niemand hatte recht" : `${esc(z.sp[z.sieger].name)} ${esc(z.info.slice(0, 90))}`) : z.tipp === 0 ? "Richtig! Du darfst würfeln" : z.tipp < 0 ? "Zeit abgelaufen" : "Leider falsch"}</p>`
     : `<div class="time" aria-hidden="true"><i id="balken"></i></div>`}
   <div class="ans">${z.ord.map(i => `<button type="button" data-a="${i}" class="${fertig ? (i === 0 ? "ok" : z.phase === "ergebnis" && i === z.tipp ? "no" : "") : ""}" ${fertig || !binIch(z) || z.zu.includes(i) ? "disabled" : ""} ${!fertig && z.zu.includes(i) ? `style="visibility:hidden"` : ""}>${esc(q.a[i])}</button>`).join("")}</div>`;
 };
 
 const zeige = async (z, g) => {
   clearTimeout(schluss); duellAus();
-  const ich = binIch(z), name = genitiv(z), bewegt = ["ergebnis", "duellende", "aktion"].includes(z.phase), alt = bewegt ? z.alt : z.sp.map(p => p.pos);
+  const ich = binIch(z), name = esc(z.sp[["wurf", "lauf"].includes(z.phase) ? z.lauf.wer : akteur(z)].name), bewegt = ["wurf", "lauf", "duellende", "aktion"].includes(z.phase), alt = bewegt ? z.alt : z.sp.map(p => p.pos);
   const bot = sitz.modus === "bot" && !ich, spaeter = (f, ms) => { schluss = setTimeout(() => g === gen && s === z && f(), ms); };
   const laufeAlle = async () => {   // Figuren von der alten zur neuen Position bewegen
-    for (const i of [0, 1]) if (z.alt[i] !== z.sp[i].pos) { Brett.setFokus(i); await pause(450); if (g !== gen) return; await Brett.laufe(i, z.sp[i].pos, () => piep(700)); if (g !== gen) return; }
+    for (const i of z.lauf?.wer === 1 ? [1, 0] : [0, 1]) if (z.alt[i] !== z.sp[i].pos) { Brett.setFokus(i); await pause(450); if (g !== gen) return; await Brett.laufe(i, z.sp[i].pos, () => piep(700)); if (g !== gen) return; }
+    if (z.lauf?.erwischt && ["wurf", "lauf"].includes(z.phase)) { Brett.ruf(1 - z.lauf.wer, "Rums! −2", "#a8242f"); piep(300, 180); await pause(900); if (g !== gen) return; }
     hud(z);
   };
   $("hud").hidden = $("dock").hidden = $("btnMenu").hidden = false;
@@ -235,13 +270,15 @@ const zeige = async (z, g) => {
     $("dock").innerHTML = `<p class="big">${sitz.modus === "lokal" || !ich ? `${name} wählt eine Kategorie` : "Wähle deine Kategorie"}</p><div class="cats">${z.kat.map(k => `<button type="button" class="cat" data-k="${k}" style="--k:${KATEGORIEN[k].farbe}" ${ich ? "" : "disabled"}>${icon(KATEGORIEN[k])}<span>${esc(KATEGORIEN[k].name)}</span></button>`).join("")}</div>${z.sp[z.dran].karten.length && !z.genutzt ? `<div class="hand"><span>Karte vorher einsetzen:</span>${z.sp[z.dran].karten.map((k, i) => `<button type="button" data-h="${i}" style="--k:${KARTEN[k].farbe}" ${ich ? "" : "disabled"}>${bild(KARTEN[k].bild)}${KARTEN[k].name}</button>`).join("")}</div>` : ""}`;
     $("dock").querySelectorAll("[data-h]").forEach(b => b.onclick = () => {
       if (!ich || s !== z) return;
-      const m = modal(`${karteHtml(KARTEN[z.sp[z.dran].karten[+b.dataset.h]])}<div class="acts"><button type="button" class="go" id="einsetzen">Einsetzen</button><button type="button" class="alt" id="doch">Aufheben</button></div>`, "win");
+      const k = KARTEN[z.sp[z.dran].karten[+b.dataset.h]], geht = nutzbar(z, +b.dataset.h);
+      const m = modal(`${karteHtml(k)}${geht ? "" : `<p>${k.sonst}</p>`}<div class="acts"><button type="button" class="go" id="einsetzen" ${geht ? "" : "disabled"}>Einsetzen</button><button type="button" class="alt" id="doch">Aufheben</button></div>`, "win");
       m.querySelector("#einsetzen").onclick = () => s === z && benutze(+b.dataset.h); m.querySelector("#doch").onclick = () => modal("");
     });
     $("dock").querySelectorAll(".cat").forEach(b => b.onclick = () => ich && s === z && waehle(+b.dataset.k));
-    if (bot) spaeter(() => z.sp[1].karten.length && !z.genutzt && Math.random() < .7 ? benutze(0) : waehle(z.kat[zufall(3)]), 1500);
+    const karten = z.sp[z.dran].karten.map((_, i) => i).filter(i => nutzbar(z, i));
+    if (bot) spaeter(() => karten.length && !z.genutzt && Math.random() < .7 ? benutze(karten[0]) : waehle(z.kat[zufall(3)]), 1500);
   } else if (z.phase === "frage") {
-    $("dock").innerHTML = `<p class="big">Richtig heißt ${SCHRITTE * (z.buff.doppel ? 2 : 1) / (z.sp[z.dran].bremse ? 2 : 1)} Felder vor</p>`;
+    $("dock").innerHTML = `<p class="big">${z.buff.rempler ? "Richtig heißt würfeln und den Gegner rempeln" : z.buff.doppel ? "Bei richtiger Antwort zählt dein Wurf doppelt" : "Richtige Antwort heißt würfeln"}</p>`;
     const m = modal(frageHtml(z));
     $("balken").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: ZEIT * 1000, fill: "forwards" });
     m.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ich && s === z && antworte(+b.dataset.a));
@@ -249,22 +286,43 @@ const zeige = async (z, g) => {
     else if (steuere(z)) spaeter(() => antworte(-1), ZEIT * 1000);
   } else if (z.phase === "ergebnis") {
     modal(frageHtml(z)); z.tipp === 0 ? piep(523, 659, 784) : piep(300, 220);
-    $("dock").innerHTML = `<p class="big">${z.plus ? `${name} rückt ${z.plus} Felder vor` : `${name} bleibt stehen`}</p>`;
-    await pause(z.plus ? 1700 : 2800); if (g !== gen) return;
+    $("dock").innerHTML = `<p class="big">${z.tipp === 0 ? `${name} darf würfeln` : `${name} bleibt stehen`}</p>`;
+    await pause(z.tipp === 0 ? 1400 : 2800); if (g !== gen) return;
+    modal("");
+    if (steuere(z) && s === z) z.tipp === 0 ? setze({ phase: "wuerfeln", lauf: { wer: z.dran, art: "frage", rest: 0, halt: false } }) : weiter();
+  } else if (z.phase === "wuerfeln") {
+    const e = z.lauf.art === "duell" && EREIGNISSE[z.ev];
+    Brett.setFokus(z.lauf.wer);
+    $("dock").innerHTML = `<p class="big">${name} ist mit Würfeln dran</p>`;
+    modal(`${e ? `<p class="big">${e.name}</p><p>${e.text}</p>` : z.buff.doppel ? "<p>Doppelschritt: Der Wurf zählt doppelt!</p>" : ""}<div class="wuerfel">${wuerfelBild(6)}</div><button type="button" class="go" id="wurf" ${ich ? "" : "disabled"}>${ich ? (sitz.modus === "lokal" ? `${name}, würfeln!` : "Würfeln") : `${name} würfelt …`}</button>`, "win");
+    $("wurf").onclick = () => ich && s === z && wuerfle(); if (ich) $("wurf").focus({ preventScroll: true });
+    if (bot) spaeter(wuerfle, 1200); else if (steuere(z)) spaeter(wuerfle, 15000);
+  } else if (z.phase === "wurf") {
+    $("dock").innerHTML = `<p class="big">${name} würfelt</p>`;
+    modal(`<div class="wuerfel rollt">${wuerfelBild(1 + zufall(6))}</div><p class="big" id="wurfText">&nbsp;</p>`, "win");
+    for (let i = 0; i < 9; i++) { await pause(95); if (g !== gen) return; const w = document.querySelector(".wuerfel"); if (w) w.innerHTML = wuerfelBild(i === 8 ? z.zahl : 1 + (z.zahl + i * 2 + zufall(2)) % 6); piep(260 + i * 25); }
+    document.querySelector(".wuerfel")?.classList.remove("rollt"); piep(784, 1047);
+    if ($("wurfText")) $("wurfText").textContent = z.info.slice(0, 90);
+    await pause(1500); if (g !== gen) return;
     modal(""); await laufeAlle(); if (g !== gen) return;
-    if (steuere(z) && s === z) nachZug();
+    if (steuere(z) && s === z) nachLauf();
+  } else if (z.phase === "lauf") {
+    modal(""); $("dock").innerHTML = `<p class="big">${name} läuft weiter</p>`;
+    await laufeAlle(); if (g !== gen) return;
+    if (steuere(z) && s === z) nachLauf();
   } else if (z.phase === "feld") {
     const n = Math.abs(z.delta), rot = z.art === "rot";
     modal(""); Brett.setFokus(z.dran); Brett.ruf(z.dran, (rot ? "−" : "+") + n, rot ? "#a8242f" : "#1f5fae"); rot ? piep(330, 247) : piep(988, 1319);
     $("dock").innerHTML = `<p class="big">${rot ? (n ? `Rotes Feld: ${name} verliert ${n} Münzen` : `Rotes Feld, aber ${name} hat keine Münzen`) : `Blaues Feld: ${name} bekommt ${n} Münzen`}</p>`;
     await pause(1500); if (g === gen && steuere(z) && s === z) weiter();
   } else if (z.phase === "laden") {
-    const p = z.sp[z.dran], voll = p.karten.length >= MAXKARTEN;
+    const p = z.sp[z.lauf.wer], voll = p.karten.length >= MAXKARTEN, arm = !voll && z.ware.every(k => KARTEN[k].preis > p.muenzen);
+    Brett.setFokus(z.lauf.wer);
     piep(784, 988);
     $("dock").innerHTML = `<p class="big">${name} ist im Kartenladen</p>`;
-    const m = modal(`<div class="qhead"><h2>Kartenladen</h2><span class="geld">${MUENZE}${p.muenzen}</span></div><p>${voll ? `Du hast schon ${MAXKARTEN} Karten, mehr passen nicht auf die Hand.` : "Kauf eine Karte. Einsetzen kannst du sie, wenn du wieder dran bist."}</p>
+    const m = modal(`<div class="qhead"><h2>Kartenladen</h2><span class="geld">${MUENZE}${p.muenzen}</span></div><p>${voll ? `Du hast schon ${MAXKARTEN} Karten, mehr passen nicht auf die Hand.` : arm ? "Dafür reichen deine Münzen gerade nicht. Komm beim nächsten Laden wieder." : "Kauf eine Karte. Einsetzen kannst du sie, wenn du wieder dran bist."}</p>
       <div class="ware">${z.ware.map(k => karteHtml(KARTEN[k], `<button type="button" data-w="${k}" ${!ich || voll || p.muenzen < KARTEN[k].preis ? "disabled" : ""}>${MUENZE}${KARTEN[k].preis}</button>`)).join("")}</div>
-      <button type="button" class="alt" id="nix" ${ich ? "" : "disabled"}>${ich ? "Nichts kaufen" : `${name} überlegt …`}</button>`, "shop");
+      <button type="button" class="alt" id="nix" ${ich ? "" : "disabled"}>${ich ? (z.lauf.rest ? "Weiterlaufen, ohne zu kaufen" : "Schließen, ohne zu kaufen") : `${name} überlegt …`}</button>`, "shop");
     m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => ich && s === z && kaufe(+b.dataset.w));
     $("nix").onclick = () => ich && s === z && kaufe(null);
     if (bot) spaeter(() => { const k = voll ? [] : z.ware.filter(k => KARTEN[k].preis <= p.muenzen).sort((a, b) => KARTEN[b].preis - KARTEN[a].preis); kaufe(k[0] ?? null); }, 2600);
@@ -280,15 +338,15 @@ const zeige = async (z, g) => {
     modal(frageHtml(z)); z.sieger >= 0 ? piep(523, 659, 784) : piep(300, 220);
     $("dock").innerHTML = `<p class="big">${z.sieger < 0 ? "Keine Punkte in dieser Runde" : `${esc(z.sp[z.sieger].name)} gewinnt das Duell`}</p>`;
     await pause(3000); if (g !== gen) return;
-    modal(""); await laufeAlle(); await pause(500); if (g !== gen) return;
-    if (steuere(z) && s === z) weiter();
+    modal(""); await laufeAlle(); await pause(300); if (g !== gen) return;
+    if (steuere(z) && s === z) z.sieger >= 0 && EREIGNISSE[z.ev].wurf ? setze({ phase: "wuerfeln", lauf: { wer: z.sieger, art: "duell", rest: 0, halt: false } }) : weiter();
   } else if (z.phase === "aktion") {
     piep(659, 880, 1047);
     $("dock").innerHTML = `<p class="big">${name} setzt eine Karte ein</p>`;
     modal(karteHtml(KARTEN[z.karte]), "win zug");
     await pause(1900); if (g !== gen) return;
     modal(""); await laufeAlle(); if (g !== gen) return;
-    if (steuere(z) && s === z) z.sp[z.dran].pos >= ZIEL ? weiter() : setze({ phase: "wahl" });
+    if (steuere(z) && s === z) z.lauf ? nachLauf() : setze({ phase: "wahl" });
   } else {
     const w = z.sieger === 1 ? 1 : 0;
     piep(523, 659, 784, 1047);
@@ -356,33 +414,38 @@ addEventListener("resize", () => { $("btnMap").hidden = !s || !Brett.hochkant();
 const MODI = [["lokal", "Zu zweit am Gerät"], ["bot", "Gegen Computer"], ["online", Netz ? "Freund einladen" : "Online-Duell"]];
 const spieler = i => ({ name: (menue.namen[i] || "").trim().slice(0, 16) || `Spieler ${i + 1}`, fig: menue.figs[i] });
 const regeln = () => `<details id="regeln"><summary>Spielregeln und Felder</summary><ul>
-      <li>Wähle eine Kategorie. Richtig heißt ${SCHRITTE} Felder vor, falsch heißt stehen bleiben.</li>
+      <li>Wähle eine Kategorie. Bei einer richtigen Antwort würfelst du und läufst so viele Felder vor. Bei einer falschen bleibst du stehen.</li>
       <li><i style="background:#1f5fae">+${BLAU}</i>Blau: Du bekommst ${BLAU} Münzen.</li>
       <li><i style="background:#a8242f">−${ROT}</i>Rot: Du verlierst ${ROT} Münzen.</li>
       <li><i style="background:#1f7a4d">!</i>Grün: Ereigniskarte. Beide bekommen dieselbe Frage, die schnellste richtige Antwort gewinnt.</li>
-      <li><i style="background:#b8387e"></i>Pink: Kauf mit deinen Münzen eine Karte und setz sie später ein.</li>
-      <li>Felder wirken nur nach einer Kategorie-Frage, nicht wenn dich eine Karte bewegt.</li></ul></details>`;
+      <li><i style="background:#7d3f98">L</i>Läden am Wegrand: Läufst du vorbei, kannst du mit deinen Münzen eine Karte kaufen und sie später einsetzen.</li>
+      <li>Felder wirken nur nach einer Kategorie-Frage, nicht wenn dich eine Karte oder ein Duell bewegt. Läden öffnen immer.</li></ul></details>`;
 let listenAbo = null, antwortAbo = null;
+// Dosen-Auswahl unter dem Namen. besetzt() = Figur des Mitspielers am selben Gerät, die gesperrt ist
+const figurWahl = (i, besetzt, neu) => {
+  $("fig" + i).innerHTML = Brett.portrait(menue.figs[i]);
+  $("dosen" + i).innerHTML = Brett.FIGUREN.map((f, n) => `<button type="button" data-n="${n}" aria-pressed="${n === menue.figs[i]}" aria-label="${f.name}" title="${f.name}" ${n === besetzt() ? "disabled" : ""}>${Brett.portrait(n)}</button>`).join("");
+  $("dosen" + i).querySelectorAll("button").forEach(b => b.onclick = () => { menue.figs[i] = +b.dataset.n; piep(600); neu(); figurWahl(i, besetzt, neu); });
+};
 const zeigeMenue = () => {
+  if (menue.figs[0] === menue.figs[1]) menue.figs[1] = (menue.figs[0] + 1) % Brett.FIGUREN.length;
   listenAbo?.(); listenAbo = null;
-  const zeile = i => `<div class="row" style="--c:${FARBEN[i]}"><button type="button" class="fig" id="fig${i}" aria-label="Figur wechseln, jetzt ${Brett.FIGUREN[menue.figs[i]].name}">${Brett.portrait(menue.figs[i], i)}</button><label for="name${i}">${menue.modus === "lokal" ? `Spieler ${i + 1}` : "Dein Name"}<input id="name${i}" maxlength="16" autocomplete="off" value="${esc(menue.namen[i])}"></label></div>`;
+  const zeile = i => `<div class="row" style="--c:${FARBEN[i]}"><div class="fig" id="fig${i}"></div><label for="name${i}">${menue.modus === "lokal" ? `Spieler ${i + 1}` : "Dein Name"}<input id="name${i}" maxlength="16" autocomplete="off" value="${esc(menue.namen[i])}"></label></div><div class="dosen" id="dosen${i}" style="--c:${FARBEN[i]}"></div>`;
   modal(`<h1>Quizparty</h1><p>Richtig antworten, Münzen sammeln und als Erster ins Ziel kommen.</p>
     <div class="modes">${MODI.map(([m, t]) => `<button type="button" data-m="${m}" aria-pressed="${m === menue.modus}">${t}</button>`).join("")}</div>
     ${zeile(0)}${menue.modus === "lokal" ? zeile(1) : ""}
     ${regeln()}
-    <p class="note">Tippe auf die Figur, um sie zu wechseln.</p>
     ${menue.modus === "online" ? `<div id="online"></div>` : `<button type="button" class="go" id="los">Los geht’s</button>`}`, "menu");
   const sichern = () => merke(localStorage, "qp-menue", menue);
   $("modal").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { menue.modus = b.dataset.m; sichern(); zeigeMenue(); });
   [0, 1].forEach(i => {
     if (!$("name" + i)) return;
     $("name" + i).oninput = e => { menue.namen[i] = e.target.value; sichern(); };
-    $("fig" + i).onclick = () => { do menue.figs[i] = (menue.figs[i] + 1) % 4; while (menue.modus === "lokal" && menue.figs[0] === menue.figs[1]); sichern(); piep(600); $("fig" + i).innerHTML = Brett.portrait(menue.figs[i], i); $("fig" + i).setAttribute("aria-label", "Figur wechseln, jetzt " + Brett.FIGUREN[menue.figs[i]].name); Brett.setFiguren(menue.figs); };
+    figurWahl(i, () => menue.modus === "lokal" ? menue.figs[1 - i] : -1, () => { sichern(); Brett.setFiguren(menue.figs); if (menue.modus === "lokal") $("dosen" + (1 - i)).querySelectorAll("button").forEach(b => b.disabled = +b.dataset.n === menue.figs[i]); });
   });
-  if (menue.figs[0] === menue.figs[1]) menue.figs[1] = (menue.figs[0] + 1) % 4;
   Brett.setFiguren(menue.figs);
   if ($("los")) $("los").onclick = () => {
-    const a = spieler(0), b = menue.modus === "bot" ? { name: "Computer", fig: (a.fig + 2) % 4 } : spieler(1);
+    const a = spieler(0), b = menue.modus === "bot" ? { name: "Computer", fig: (a.fig + 1 + zufall(Brett.FIGUREN.length - 1)) % Brett.FIGUREN.length } : spieler(1);
     beginne({ modus: menue.modus, ich: 0 }, neuesSpiel([a, b], menue.modus === "bot" ? 0 : zufall(2)));
   };
   if (menue.modus === "online") zeigeOnline();
@@ -390,7 +453,7 @@ const zeigeMenue = () => {
 
 // ---------- Lobby mit Einladungslink ----------
 const adresse = code => { try { history.replaceState(null, "", location.pathname + (code ? "?lobby=" + code : "")); } catch {} };
-const verteilt = figs => figs[0] === figs[1] ? [figs[0], (figs[0] + 1) % 4] : figs;
+const verteilt = figs => figs[0] === figs[1] ? [figs[0], (figs[0] + 1) % Brett.FIGUREN.length] : figs;
 let fern = [true, true];
 const hoerer = code => ({
   tuer: m => {   // noch kein Platz: Einladung zeigen
@@ -451,12 +514,12 @@ const warteraum = code => {
 const einladung = (code, wirt) => {
   listenAbo?.(); sitz = null;
   modal(`<h1>Quizparty</h1><p>${wirt ? `${esc(wirt.name)} fordert dich heraus!` : "Du bist eingeladen!"} Kein Konto nötig.</p>
-    <div class="row" style="--c:${FARBEN[1]}"><button type="button" class="fig" id="fig0" aria-label="Figur wechseln">${Brett.portrait(menue.figs[0], 1)}</button><label for="name0">Dein Name<input id="name0" maxlength="16" autocomplete="off" value="${esc(menue.namen[0] === "Spieler 1" ? "" : menue.namen[0])}" placeholder="Wie heißt du?"></label></div>
-    <p class="note">Tippe auf die Figur, um sie zu wechseln.</p>${regeln()}<button type="button" class="go" id="mit">Mitspielen</button>`, "menu");
+    <div class="row" style="--c:${FARBEN[1]}"><div class="fig" id="fig0"></div><label for="name0">Dein Name<input id="name0" maxlength="16" autocomplete="off" value="${esc(menue.namen[0] === "Spieler 1" ? "" : menue.namen[0])}" placeholder="Wie heißt du?"></label></div><div class="dosen" id="dosen0" style="--c:${FARBEN[1]}"></div>
+    ${regeln()}<button type="button" class="go" id="mit">Mitspielen</button>`, "menu");
   const sichern = () => merke(localStorage, "qp-menue", menue);
   $("name0").oninput = e => { menue.namen[0] = e.target.value; sichern(); };
   $("name0").onkeydown = e => { if (e.key === "Enter") $("mit").click(); };
-  $("fig0").onclick = () => { menue.figs[0] = (menue.figs[0] + 1) % 4; sichern(); $("fig0").innerHTML = Brett.portrait(menue.figs[0], 1); };
+  figurWahl(0, () => -1, sichern);
   $("mit").onclick = () => { $("mit").disabled = true; Netz.setzeDich({ name: (menue.namen[0] || "").trim() === "Spieler 1" ? "Gast" : (menue.namen[0] || "").trim() || "Gast", fig: menue.figs[0] }); };
 };
 const zeigeNetz = o => {
@@ -506,8 +569,8 @@ const tritBei = async (d, knopf) => {
     const sperre = await ref.acquire({ holder: Math.random().toString(36).slice(2), ttlMs: 8000 });
     const snap = sperre.acquired && await ref.get();
     if (!snap || !snap.exists || snap.data().status !== "offen") return toast("Dieses Duell ist schon vergeben.");
-    const wirt = snap.data(), fig = Number.isInteger(wirt.fig) && wirt.fig >= 0 && wirt.fig < 4 ? wirt.fig : 0, ich = spieler(0);
-    if (ich.fig === fig) ich.fig = (fig + 1) % 4;
+    const wirt = snap.data(), fig = Number.isInteger(wirt.fig) && wirt.fig >= 0 && wirt.fig < Brett.FIGUREN.length ? wirt.fig : 0, ich = spieler(0);
+    if (ich.fig === fig) ich.fig = (fig + 1) % Brett.FIGUREN.length;
     const z = neuesSpiel([{ name: String(wirt.name).slice(0, 16), fig }, ich], zufall(2));
     await ref.set({ status: "voll", at: Date.now(), s: z });
     listenAbo?.(); listenAbo = null;

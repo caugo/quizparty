@@ -2,227 +2,318 @@
 // Neue Fragen einfach als Zeile ergänzen; das Spiel mischt die Antworten selbst.
 const KATEGORIEN = [
 { id: "wissenschaft", name: "Wissenschaft", farbe: "#7a3fd0", fragen: `
-Welches chemische Symbol hat Gold?|Au|Go|Ag|Gd
-Bei wie viel Grad Celsius siedet Wasser auf Meereshöhe?|100|90|110|120
-Welches Gas macht den größten Teil der Luft aus?|Stickstoff|Sauerstoff|Kohlendioxid|Argon
-In welcher Einheit misst man elektrische Spannung?|Volt|Ampere|Watt|Ohm
-Welcher pH-Wert gilt als neutral?|7|0|5|14
-Wer entwickelte die allgemeine Relativitätstheorie?|Albert Einstein|Isaac Newton|Niels Bohr|Max Planck
-Welches Element hat die Ordnungszahl 1?|Wasserstoff|Helium|Sauerstoff|Kohlenstoff
-Welches Teilchen im Atom ist negativ geladen?|Elektron|Proton|Neutron|Atomkern
-Wie heißt der direkte Übergang von fest zu gasförmig?|Sublimation|Kondensation|Schmelzen|Destillation
-Aus welchem Element besteht ein Diamant?|Kohlenstoff|Silizium|Quarz|Calcium
-Wie lautet die chemische Formel von Wasser?|H₂O|CO₂|O₂|NaCl
-Welches Metall ist bei Raumtemperatur flüssig?|Quecksilber|Blei|Zinn|Silber
-Wie nennt man die Kraft, die uns auf dem Boden hält?|Schwerkraft|Fliehkraft|Reibung|Auftrieb
-Wer entdeckte 1928 das Penicillin?|Alexander Fleming|Robert Koch|Louis Pasteur|Marie Curie
-Was ist chemisch gesehen Kochsalz?|Natriumchlorid|Kaliumnitrat|Kalziumkarbonat|Natriumhydroxid` },
+Welcher Bestandteil des Atoms bestimmt, um welches Element es sich handelt?|Zahl der Protonen|Zahl der Neutronen|Zahl der Elektronenhüllen|Zahl der Quarks
+Welches Edelgas ist in der Erdatmosphäre am häufigsten?|Argon|Helium|Neon|Krypton
+Was besagt der zweite Hauptsatz der Thermodynamik über ein abgeschlossenes System?|Die Entropie nimmt nicht ab|Die Energie nimmt stetig zu|Die Temperatur bleibt immer gleich|Der Druck sinkt mit der Zeit
+Wer stellte 1869 ein Periodensystem auf, das unbekannte Elemente vorhersagte?|Dmitri Mendelejew|Antoine Lavoisier|John Dalton|Ernest Rutherford
+Welche Einheit hat die Kraft im SI-System?|Newton|Joule|Pascal|Watt
+Was beschreibt die Halbwertszeit?|Die Zeit, bis die Hälfte der Kerne zerfallen ist|Die Hälfte der Lebensdauer eines Atoms|Die Zeit bis zum vollständigen Zerfall|Die Dauer einer Kernspaltung
+Wie heißt die Unschärferelation nach ihrem Entdecker?|Heisenbergsche|Schrödingersche|Bohrsche|Plancksche
+Welche Bindung entsteht, wenn sich zwei Atome Elektronenpaare teilen?|Kovalente Bindung|Ionenbindung|Metallische Bindung|Wasserstoffbrücke
+Was ist ein Katalysator?|Ein Stoff, der die Aktivierungsenergie senkt|Ein Stoff, der bei der Reaktion verbraucht wird|Ein Stoff, der das Gleichgewicht verschiebt|Ein Stoff, der jede Reaktion bremst
+Marie Curie erhielt Nobelpreise in welchen zwei Fächern?|Physik und Chemie|Chemie und Medizin|Physik und Medizin|Chemie und Frieden
+Welche Zahl ist die kleinste Primzahl?|2|1|3|0
+Um welchen Faktor ändert sich die Konzentration der H⁺-Ionen bei einem pH-Schritt von 1?|10|2|7|100
+Was misst die Richterskala?|Die Magnitude eines Erdbebens|Die Zahl der Nachbeben|Die Tiefe des Erdbebenherds|Die Dauer eines Erdbebens
+Welcher Effekt lässt eine vorbeifahrende Sirene erst höher, dann tiefer klingen?|Dopplereffekt|Coriolis-Effekt|Photoeffekt|Placeboeffekt
+Wofür bekam Albert Einstein den Nobelpreis?|Erklärung des Photoeffekts|Spezielle Relativitätstheorie|Allgemeine Relativitätstheorie|Formel E = mc²
+Was ist ein Isotop?|Gleiches Element, andere Neutronenzahl|Gleiches Element, andere Protonenzahl|Gleiche Masse, anderes Element|Ein Atom ohne Elektronen
+Welches Studiendesign gilt beim Nachweis einer Medikamentenwirkung als Goldstandard?|Randomisierte kontrollierte Studie|Fallbericht|Querschnittsbefragung|Expertenmeinung
+Was sagt eine Korrelation von 0,9 zwischen zwei Größen aus?|Sie hängen stark linear zusammen|Die eine verursacht die andere|Sie stimmen zu 90 % überein|Sie sind zu 90 % unabhängig
+Bei welcher Temperatur liegt der absolute Nullpunkt?|−273,15 °C|−100,00 °C|−459,67 °C|−196,00 °C
+Was macht einen Stoff zur Base nach Brønsted?|Er nimmt Protonen auf|Er gibt Protonen ab|Er gibt Neutronen ab|Er nimmt Neutronen auf` },
 { id: "technik", name: "Technik", farbe: "#c2410c", fragen: `
-Was wandelt eine Solarzelle in Strom um?|Licht|Wind|Schall|Druck
-Wie viele Takte hat der klassische Ottomotor im Auto?|4|2|3|6
-Was misst ein Barometer?|Luftdruck|Temperatur|Windstärke|Luftfeuchtigkeit
-Wer baute 1885 den Motorwagen, der als erstes Auto gilt?|Carl Benz|Henry Ford|Rudolf Diesel|Ferdinand Porsche
-Welches Bauteil speichert elektrische Ladung?|Kondensator|Widerstand|Schalter|Sicherung
-Was ist der Hauptbestandteil von Stahl?|Eisen|Kupfer|Aluminium|Zink
-Wofür steht die Abkürzung LED?|Leuchtdiode|Laserdruck|Langzeitbatterie|Lichtsensor
-Was erzeugt ein Dynamo?|Strom|Druckluft|Kälte|Schall
-Womit bestimmt ein Radar die Entfernung?|Funkwellen|Schallwellen|Röntgenstrahlen|Infrarotlicht
-Woraus holt eine Wärmepumpe den Großteil ihrer Heizenergie?|Umgebungswärme|Erdöl|Holzpellets|Kernenergie
-Womit fährt ein Elektroauto?|Strom aus einem Akku|Diesel|Erdgas|Heizöl
-Was misst ein Tachometer?|Geschwindigkeit|Drehmoment|Reifendruck|Tankinhalt
-Welche Brüder flogen 1903 das erste gesteuerte Motorflugzeug?|Wright|Montgolfier|Grimm|Lumière
-Was unterbricht bei Überlastung den Stromkreis?|Sicherung|Trafo|Batterie|Lampe
-Welcher Drucker baut Gegenstände Schicht für Schicht auf?|3D-Drucker|Laserdrucker|Nadeldrucker|Tintenstrahldrucker` },
+Was besagt das Ohmsche Gesetz?|U = R · I|P = U · I|F = m · a|E = m · c²
+Welcher Motor arbeitet mit Selbstzündung statt mit Zündkerzen?|Dieselmotor|Ottomotor|Wankelmotor|Elektromotor
+Wofür steht die Abkürzung GPS?|Global Positioning System|General Positioning Satellite|Global Phone Service|Geographic Position Signal
+Welches Halbleitermaterial steckt in den meisten Computerchips?|Silizium|Germanium|Kupfer|Graphit
+Welche Netzfrequenz hat das europäische Stromnetz?|50 Hertz|60 Hertz|100 Hertz|230 Hertz
+Wozu dient ein Transformator?|Er ändert die Wechselspannung|Er macht aus Gleichstrom Licht|Er speichert elektrische Ladung|Er misst die Stromstärke
+Was gewinnt ein Auto bei der Rekuperation zurück?|Bremsenergie|Abgaswärme|Regenwasser|Kühlmittel
+Wer verbesserte im 18. Jahrhundert die Dampfmaschine entscheidend?|James Watt|George Stephenson|Nikola Tesla|Michael Faraday
+Aus welchen Bestandteilen besteht Beton vor allem?|Zement, Gesteinskörnung und Wasser|Kalk, Ton und Stahl|Gips, Sand und Harz|Asche, Lehm und Wasser
+Welche Legierung entsteht aus Kupfer und Zinn?|Bronze|Messing|Stahl|Amalgam
+Was verhindert ein Antiblockiersystem?|Das Blockieren der Räder beim Bremsen|Das Überhitzen des Motors|Das Durchdrehen beim Anfahren|Das Verstellen der Lenkung
+Welches Prinzip nutzt ein Glasfaserkabel?|Totalreflexion|Elektrische Leitung|Magnetische Induktion|Schallübertragung
+Wie viel Watt sind ungefähr 1 PS?|735 Watt|100 Watt|1000 Watt|1500 Watt
+Welches Element steckt in den Akkus der meisten Smartphones?|Lithium|Blei|Quecksilber|Zink
+Warum fliegt ein Flugzeug?|Die Flügel erzeugen Auftrieb|Das Kerosin ist leichter als Luft|Die Triebwerke blasen nach unten|Die Kabine hat Unterdruck
+Was heißt CAD in der Konstruktion?|Computer-aided Design|Central Automatic Drive|Computer Analog Display|Controlled Assembly Device
+Wie funktioniert ein Induktionsherd?|Ein Magnetfeld erhitzt den Topfboden|Heißes Gas strömt unter die Platte|Mikrowellen erhitzen das Essen|Ein Glühdraht erwärmt das Glas
+Welche Brücke hängt ihre Fahrbahn an schrägen Seilen direkt an Pylone?|Schrägseilbrücke|Bogenbrücke|Balkenbrücke|Fachwerkbrücke
+Was bezeichnet der Wirkungsgrad?|Nutzenergie geteilt durch zugeführte Energie|Höchstleistung geteilt durch Gewicht|Drehzahl mal Drehmoment|Laufzeit bis zur vollen Leistung
+Wer gilt als Erfinder des Wechselstrom-Induktionsmotors?|Nikola Tesla|Thomas Edison|Werner von Siemens|Alessandro Volta` },
 { id: "computer", name: "Computer", farbe: "#0369a1", fragen: `
-Wie viele Bit hat ein Byte?|8|4|10|16
-Wofür steht CPU auf Deutsch?|Hauptprozessor|Grafikkarte|Arbeitsspeicher|Netzteil
-Welche Zahl ist binär 101?|5|3|6|101
-Wer startete 1991 das Betriebssystem Linux?|Linus Torvalds|Bill Gates|Steve Jobs|Tim Berners-Lee
-Womit wird das Aussehen einer Webseite beschrieben?|CSS|SQL|USB|PDF
-Welche Tasten kopieren unter Windows?|Strg + C|Strg + V|Strg + X|Strg + Z
-Welcher Speicher verliert seine Daten beim Ausschalten?|RAM|SSD|DVD|Festplatte
-Welches Tier ist das Maskottchen von Linux?|Pinguin|Fuchs|Elefant|Kamel
-Was macht eine Firewall?|Netzwerkverkehr filtern|Den PC kühlen|Dateien packen|Bilder schärfen
-Welche Firma entwickelte ursprünglich Java?|Sun Microsystems|Apple|Adobe|Nokia
-Wofür steht „WWW“?|World Wide Web|World Web Windows|Wide Web Work|Web World Wireless
-Wer erfand das World Wide Web?|Tim Berners-Lee|Mark Zuckerberg|Steve Wozniak|Alan Turing
-Welche Tasten machen unter Windows den letzten Schritt rückgängig?|Strg + Z|Strg + S|Strg + P|Strg + A
-Welche Dateiendung gehört zu einem Bild?|.png|.mp3|.exe|.txt
-Wie nennt man betrügerische E-Mails, die Passwörter stehlen sollen?|Phishing|Streaming|Caching|Hosting` },
+Wofür steht die Abkürzung HTTP?|Hypertext Transfer Protocol|High Transfer Text Program|Home Tool Transfer Protocol|Hyperlink Text Test Page
+Welche Dezimalzahl entspricht hexadezimal FF?|255|256|15|1515
+Welche Suche halbiert in einer sortierten Liste bei jedem Schritt den Suchbereich?|Binäre Suche|Lineare Suche|Tiefensuche|Breitensuche
+Was übersetzt das DNS?|Domainnamen in IP-Adressen|Passwörter in Hashwerte|Quellcode in Maschinencode|Bilder in Pixel
+Nach welchem Prinzip arbeitet ein Stack?|Zuletzt hinein, zuerst heraus|Zuerst hinein, zuerst heraus|Das Größte zuerst heraus|In zufälliger Reihenfolge
+Womit fragt man relationale Datenbanken ab?|SQL|HTML|CSS|XML
+Welcher Informatikpionier half im Zweiten Weltkrieg, die Enigma zu knacken?|Alan Turing|Konrad Zuse|John von Neumann|Claude Shannon
+Wer baute 1941 mit der Z3 einen der ersten programmgesteuerten Rechner?|Konrad Zuse|Heinz Nixdorf|Alan Turing|Charles Babbage
+Welches Problem behebt eine Zwei-Faktor-Authentisierung vor allem?|Ein gestohlenes Passwort reicht nicht mehr|Der Rechner wird schneller|Viren werden gelöscht|Werbung wird blockiert
+Was ist Git?|Eine Versionsverwaltung|Ein Betriebssystem|Eine Datenbank|Ein Webbrowser
+Was unterscheidet einen Compiler von einem Interpreter?|Er übersetzt das Programm vor der Ausführung|Er führt Code Zeile für Zeile aus|Er prüft nur Rechtschreibung|Er läuft nur im Browser
+Welche Zahl folgt binär auf 111?|1000|112|1110|1001
+Was macht asymmetrische Verschlüsselung aus?|Ein öffentlicher und ein privater Schlüssel|Ein gemeinsamer geheimer Schlüssel|Gar kein Schlüssel|Ein Schlüssel nur für Bilder
+Wer gilt mit einem Programm für die Analytical Engine als erste Programmiererin?|Ada Lovelace|Grace Hopper|Margaret Hamilton|Hedy Lamarr
+Welches Bildformat ist vektorbasiert?|SVG|JPEG|PNG|BMP
+Was ist ein Schadprogramm, das Dateien verschlüsselt und Lösegeld fordert?|Ransomware|Adware|Firmware|Freeware
+Was beschreibt das Mooresche Gesetz?|Verdopplung der Transistoren etwa alle zwei Jahre|Verdopplung der Akkulaufzeit etwa alle zwei Jahre|Halbierung der Dateigrößen etwa alle zehn Jahre|Verdopplung der Internetnutzer in jedem Jahr
+Wie lang ist eine IPv4-Adresse?|32 Bit|16 Bit|64 Bit|128 Bit
+Welche Programmiersprache wurde nach einer britischen Komikertruppe benannt?|Python|Java|Ruby|Perl
+Was bedeutet Open Source?|Der Quellcode ist frei einsehbar|Die Software läuft nur online|Das Programm hat keine Nutzer|Der Code ist fehlerfrei` },
 { id: "kunst", name: "Kunst", farbe: "#be185d", fragen: `
-Wer malte die Mona Lisa?|Leonardo da Vinci|Michelangelo|Raffael|Rembrandt
-In welchem Museum hängt die Mona Lisa?|Louvre|Prado|Uffizien|Tate Modern
-Wer malte die „Sternennacht“?|Vincent van Gogh|Claude Monet|Paul Klee|Edvard Munch
-Welche Farbe entsteht aus Blau und Gelb?|Grün|Orange|Violett|Braun
-Wer schuf das Bild „Der Schrei“?|Edvard Munch|Gustav Klimt|Salvador Dalí|Franz Marc
-Welcher Künstler malte zerfließende Uhren?|Salvador Dalí|Pablo Picasso|Andy Warhol|Henri Matisse
-Wer malte „Der Kuss“ mit viel Gold?|Gustav Klimt|Egon Schiele|Albrecht Dürer|Caspar David Friedrich
-Wer machte Suppendosen zur Pop-Art?|Andy Warhol|Roy Lichtenstein|Keith Haring|Banksy
-Welche Skulptur schuf Michelangelo?|David|Der Denker|Venus von Milo|Diskuswerfer
-Wie heißt die japanische Kunst des Papierfaltens?|Origami|Ikebana|Bonsai|Manga
-Welcher Maler schuf „Guernica“?|Pablo Picasso|Joan Miró|Salvador Dalí|Francisco de Goya
-Wer malte die berühmten Seerosenbilder?|Claude Monet|Paul Cézanne|Paul Gauguin|Edgar Degas
-Welche drei Farben sind im klassischen Malkasten die Grundfarben?|Rot, Gelb, Blau|Grün, Orange, Lila|Schwarz, Weiß, Grau|Rosa, Türkis, Braun
-Wie heißt ein Bild, das ein Künstler von sich selbst malt?|Selbstporträt|Stillleben|Landschaft|Fresko
-Wer malte „Das Mädchen mit dem Perlenohrgehänge“?|Jan Vermeer|Rembrandt|Peter Paul Rubens|Frans Hals` },
+Welche Stilrichtung prägte Claude Monet?|Impressionismus|Expressionismus|Kubismus|Barock
+Wer malte die Decke der Sixtinischen Kapelle?|Michelangelo|Raffael|Leonardo da Vinci|Sandro Botticelli
+Zu welcher Stilrichtung gehört Picassos „Les Demoiselles d’Avignon“ als Wegbereiter?|Kubismus|Surrealismus|Romantik|Jugendstil
+Wer malte den „Wanderer über dem Nebelmeer“?|Caspar David Friedrich|Carl Spitzweg|Max Liebermann|Adolph Menzel
+Wo wurde das Bauhaus 1919 gegründet?|Weimar|Berlin|München|Köln
+Welche Künstlerin ist für Selbstporträts und das „Blaue Haus“ in Mexiko bekannt?|Frida Kahlo|Georgia O’Keeffe|Tamara de Lempicka|Käthe Kollwitz
+Wie heißt die Malerei auf feuchtem Putz?|Fresko|Gouache|Aquarell|Lithografie
+Welcher Künstler stellte 1917 ein Urinal als Kunstwerk vor?|Marcel Duchamp|Man Ray|René Magritte|Joseph Beuys
+Wer malte eine Pfeife mit dem Satz „Ceci n’est pas une pipe“?|René Magritte|Salvador Dalí|Max Ernst|Joan Miró
+Wie heißt der starke Hell-Dunkel-Kontrast, für den Caravaggio bekannt ist?|Chiaroscuro|Sfumato|Impasto|Pointillismus
+Welcher Architekt entwarf die Sagrada Família?|Antoni Gaudí|Le Corbusier|Walter Gropius|Oscar Niemeyer
+Wer schuf den Farbholzschnitt „Die große Welle vor Kanagawa“?|Hokusai|Hiroshige|Utamaro|Yayoi Kusama
+Wer schuf die Skulptur „Der Denker“?|Auguste Rodin|Donatello|Alberto Giacometti|Henry Moore
+Welche Künstlergruppe gründeten Kandinsky und Marc in München?|Der Blaue Reiter|Die Brücke|De Stijl|Dada
+Welcher Maler setzte seine Bilder aus lauter kleinen Farbpunkten zusammen?|Georges Seurat|Paul Gauguin|Henri Matisse|Édouard Manet
+In welchem Museum hängt Rembrandts „Nachtwache“?|Rijksmuseum|Louvre|Eremitage|Prado
+Wer malte „Die Geburt der Venus“ aus der Muschel?|Sandro Botticelli|Tizian|Giorgione|Raffael
+Welche Säulenordnung erkennt man an den Blättern am Kapitell?|Korinthische|Dorische|Ionische|Toskanische
+Welcher Künstler verhüllte 1995 mit Jeanne-Claude den Reichstag?|Christo|Joseph Beuys|Gerhard Richter|Anselm Kiefer
+Welche Künstlerin zeigte 2010 im MoMA die Performance „The Artist Is Present“?|Marina Abramović|Yoko Ono|Cindy Sherman|Louise Bourgeois` },
 { id: "geschichte", name: "Geschichte", farbe: "#92400e", fragen: `
-In welchem Jahr fiel die Berliner Mauer?|1989|1987|1990|1991
-Wer war der erste Bundeskanzler der Bundesrepublik?|Konrad Adenauer|Willy Brandt|Ludwig Erhard|Helmut Schmidt
-In welchem Jahr begann die Französische Revolution?|1789|1689|1815|1848
-In welchem Jahr endete der Zweite Weltkrieg?|1945|1939|1943|1949
-Welches Volk baute Machu Picchu?|Inka|Maya|Azteken|Wikinger
-Wer erreichte 1492 Amerika im Auftrag Spaniens?|Christoph Kolumbus|Vasco da Gama|Ferdinand Magellan|James Cook
-Wer entwickelte in Mainz den Buchdruck mit beweglichen Lettern?|Johannes Gutenberg|Martin Luther|Adam Ries|Otto von Guericke
-Welche Stadt wurde 79 n. Chr. vom Vesuv verschüttet?|Pompeji|Rom|Karthago|Troja
-Wer war der erste römische Kaiser?|Augustus|Nero|Caesar|Trajan
-In welchem Jahr sank die Titanic?|1912|1905|1918|1923
-Wer war der erste Präsident der USA?|George Washington|Abraham Lincoln|Thomas Jefferson|John Adams
-In welchem Jahr begann der Erste Weltkrieg?|1914|1912|1916|1918
-In welchem Land stehen die Pyramiden von Gizeh?|Ägypten|Mexiko|Irak|Sudan
-Welcher Kaiser verlor 1815 die Schlacht bei Waterloo?|Napoleon|Wilhelm II.|Karl V.|Franz Joseph I.
-Wann war die deutsche Wiedervereinigung?|3. Oktober 1990|9. November 1989|23. Mai 1949|17. Juni 1953` },
+Welcher Vertrag beendete 1648 den Dreißigjährigen Krieg?|Westfälischer Frieden|Versailler Vertrag|Augsburger Frieden|Wiener Kongress
+Wo wurde 1871 das Deutsche Kaiserreich ausgerufen?|Schloss Versailles|Berliner Schloss|Frankfurter Paulskirche|Schloss Sanssouci
+Welches Ereignis löste 1914 die Julikrise aus?|Das Attentat von Sarajevo|Die Oktoberrevolution|Der Fenstersturz zu Prag|Der Untergang der Lusitania
+Wie hieß der US-Plan zum Wiederaufbau Europas nach 1945?|Marshallplan|Morgenthau-Plan|Schuman-Plan|Truman-Doktrin
+Wer veröffentlichte 1517 die 95 Thesen?|Martin Luther|Johannes Calvin|Thomas Müntzer|Philipp Melanchthon
+Welche Krise brachte die Welt 1962 an den Rand eines Atomkriegs?|Kubakrise|Suezkrise|Berlin-Blockade|Ölkrise
+In welchem Jahr wurde das Grundgesetz verkündet?|1949|1945|1955|1990
+Wer führte Indiens gewaltlosen Widerstand gegen die britische Herrschaft an?|Mahatma Gandhi|Jawaharlal Nehru|Indira Gandhi|Subhas Chandra Bose
+Welche Stadt hieß früher Konstantinopel?|Istanbul|Athen|Ankara|Alexandria
+Wer wurde im Jahr 800 in Rom zum Kaiser gekrönt?|Karl der Große|Otto der Große|Friedrich Barbarossa|Heinrich IV.
+Welche Seuche tötete ab 1347 einen großen Teil der Bevölkerung Europas?|Pest|Cholera|Pocken|Typhus
+Wer ging 1077 als Büßer nach Canossa?|Heinrich IV.|Otto I.|Friedrich II.|Karl V.
+Welche Kaufmannsvereinigung beherrschte im Mittelalter den Ostseehandel?|Die Hanse|Die Fugger|Die Medici|Die Templer
+Womit begann 1933 formal die Ausschaltung des Reichstags als Gesetzgeber?|Ermächtigungsgesetz|Nürnberger Gesetze|Sozialistengesetz|Notstandsgesetze
+Wer war der letzte Staatschef der Sowjetunion?|Michail Gorbatschow|Boris Jelzin|Leonid Breschnew|Nikita Chruschtschow
+Welche Schrift wurde mit dem Stein von Rosette entziffert?|Hieroglyphen|Keilschrift|Runen|Linear A
+Wer kniete 1970 vor dem Ehrenmal des Warschauer Ghettos?|Willy Brandt|Helmut Schmidt|Konrad Adenauer|Walter Scheel
+Welches Reich eroberte Dschingis Khan?|Das Mongolische Reich|Das Osmanische Reich|Das Persische Reich|Das Khmer-Reich
+In welchem Jahr durften Frauen in Deutschland erstmals reichsweit wählen?|1919|1871|1933|1949
+Welche Schlacht verlor Hannibals Karthago 202 v. Chr. gegen Rom?|Zama|Cannae|Marathon|Actium` },
 { id: "biologie", name: "Biologie", farbe: "#15803d", fragen: `
-Wie viele Herzen hat ein Oktopus?|3|1|2|8
-Welches ist das größte Organ des Menschen?|Haut|Leber|Lunge|Gehirn
-Womit fangen Pflanzen das Sonnenlicht ein?|Chlorophyll|Hämoglobin|Melanin|Insulin
-Wie viele Beine hat eine Spinne?|8|6|10|12
-Welches ist das größte Tier der Welt?|Blauwal|Afrikanischer Elefant|Walhai|Pottwal
-Welches Säugetier kann aktiv fliegen?|Fledermaus|Gleithörnchen|Spitzmaus|Koboldmaki
-Was fressen Koalas fast nur?|Eukalyptus|Bambus|Gras|Insekten
-Welcher Teil der Zelle enthält den Großteil der DNA?|Zellkern|Zellmembran|Ribosom|Zellwand
-Welches Organ pumpt das Blut durch den Körper?|Herz|Niere|Milz|Lunge
-Was wird aus einer Kaulquappe?|Frosch|Fisch|Eidechse|Libelle
-Wie viele Zähne hat ein vollständiges Erwachsenengebiss?|32|28|30|36
-Welches Gas nehmen Pflanzen für die Fotosynthese auf?|Kohlendioxid|Sauerstoff|Stickstoff|Helium
-Welches Landtier ist das schnellste?|Gepard|Löwe|Antilope|Windhund
-Welches Tier ist ein Säugetier?|Delfin|Hai|Pinguin|Krokodil
-Wo produziert der Körper Insulin?|Bauchspeicheldrüse|Leber|Niere|Schilddrüse` },
+Welche Organelle gilt als Kraftwerk der Zelle?|Mitochondrium|Ribosom|Golgi-Apparat|Lysosom
+Welche Base paart sich in der DNA mit Adenin?|Thymin|Guanin|Cytosin|Uracil
+Wie viele Chromosomen hat eine normale menschliche Körperzelle?|46|23|48|44
+Wer beschrieb die Vererbungsregeln anhand von Erbsen?|Gregor Mendel|Charles Darwin|Carl von Linné|Ernst Haeckel
+Welche Blutgruppe gilt bei roten Blutkörperchen als Universalspender?|0 negativ|AB positiv|A negativ|B positiv
+Wo findet die Fotosynthese statt?|In den Chloroplasten|In den Mitochondrien|Im Zellkern|In der Vakuole
+Welches Hormon senkt den Blutzuckerspiegel?|Insulin|Glukagon|Adrenalin|Cortisol
+Wogegen wirken Antibiotika nicht?|Viren|Bakterien|Streptokokken|Salmonellen
+Welcher Teil des Gehirns steuert vor allem Gleichgewicht und Bewegungskoordination?|Kleinhirn|Großhirnrinde|Hypothalamus|Hippocampus
+Welches Vitamin bildet der Körper mithilfe von Sonnenlicht?|Vitamin D|Vitamin C|Vitamin B12|Vitamin K
+Wie heißt die Teilung, bei der Ei- und Samenzellen entstehen?|Meiose|Mitose|Osmose|Symbiose
+Wie nennt man die Lebensgemeinschaft zum Nutzen beider Partner?|Mutualismus|Parasitismus|Prädation|Konkurrenz
+Welche Inselgruppe inspirierte Darwin zu seiner Evolutionstheorie?|Galápagos|Hawaii|Seychellen|Kanaren
+Welches Tier legt Eier und ist trotzdem ein Säugetier?|Schnabeltier|Känguru|Fledermaus|Faultier
+Was transportieren rote Blutkörperchen vor allem?|Sauerstoff|Antikörper|Hormone|Fette
+Was ist Osmose?|Wasser wandert durch eine halbdurchlässige Membran|Zellen verschmelzen miteinander|Zucker wird in Stärke umgewandelt|Pflanzen wachsen zum Licht
+Welcher Nerv leitet Bildinformationen vom Auge zum Gehirn?|Sehnerv|Vagusnerv|Ischiasnerv|Trigeminus
+Zu welchem Reich gehören Hefen?|Pilze|Pflanzen|Bakterien|Tiere
+Welche Reihenfolge stimmt im Stammbaum der Lebewesen, von klein nach groß?|Gattung, Familie, Ordnung, Klasse|Familie, Gattung, Klasse, Ordnung|Klasse, Gattung, Ordnung, Familie|Ordnung, Gattung, Familie, Klasse
+Welcher Knochen ist der längste im menschlichen Körper?|Oberschenkelknochen|Schienbein|Oberarmknochen|Wadenbein` },
 { id: "geografie", name: "Geografie", farbe: "#0f766e", fragen: `
-Was ist die Hauptstadt von Australien?|Canberra|Sydney|Melbourne|Perth
-Welches ist das flächenmäßig größte Land der Erde?|Russland|Kanada|China|USA
-Welcher Berg ist der höchste über dem Meeresspiegel?|Mount Everest|K2|Kilimandscharo|Mont Blanc
-Wie viele Bundesländer hat Deutschland?|16|14|15|18
-Was ist die Hauptstadt von Kanada?|Ottawa|Toronto|Vancouver|Montreal
-Welches ist das kleinste Land der Welt?|Vatikanstadt|Monaco|San Marino|Liechtenstein
-Welcher Fluss fließt durch Wien?|Donau|Rhein|Elbe|Moldau
-Welcher Ozean ist der größte?|Pazifik|Atlantik|Indischer Ozean|Arktischer Ozean
-Auf welchem Kontinent liegt Ägypten zum größten Teil?|Afrika|Asien|Europa|Südamerika
-Welches Land hat die Form eines Stiefels?|Italien|Griechenland|Portugal|Kroatien
-Was ist die Hauptstadt von Spanien?|Madrid|Barcelona|Sevilla|Valencia
-In welchem Land steht die Freiheitsstatue?|USA|Frankreich|Kanada|Großbritannien
-Welches ist die größte heiße Wüste der Erde?|Sahara|Gobi|Kalahari|Atacama
-An welchem Fluss liegt Köln?|Rhein|Main|Elbe|Weser
-Welcher ist der höchste Berg Deutschlands?|Zugspitze|Watzmann|Feldberg|Brocken` },
+Was ist die Hauptstadt der Türkei?|Ankara|Istanbul|Izmir|Antalya
+Welche Meerenge trennt Europa und Afrika?|Straße von Gibraltar|Bosporus|Ärmelkanal|Straße von Hormus
+Durch welche Hauptstadt fließt die Donau nicht?|Prag|Wien|Budapest|Belgrad
+Welches Land hat die meisten Zeitzonen, wenn man Überseegebiete mitzählt?|Frankreich|Russland|USA|China
+Was ist die Hauptstadt von Brasilien?|Brasília|Rio de Janeiro|São Paulo|Salvador
+Welcher See ist der tiefste der Erde?|Baikalsee|Tanganjikasee|Oberer See|Totes Meer
+Welche zwei Länder umschließen Andorra?|Frankreich und Spanien|Italien und Frankreich|Spanien und Portugal|Schweiz und Österreich
+In welchem Gebirge liegt der Aconcagua?|Anden|Rocky Mountains|Himalaya|Atlas
+In welcher Stadt sitzt die Regierung der Schweiz?|Bern|Zürich|Genf|Basel
+Welcher Staat liegt komplett innerhalb von Südafrika?|Lesotho|Botswana|Namibia|Simbabwe
+Welche Linie teilt die Erde in Nord- und Südhalbkugel?|Äquator|Nullmeridian|Wendekreis des Krebses|Datumsgrenze
+Welcher Kanal verbindet Mittelmeer und Rotes Meer?|Suezkanal|Panamakanal|Kanal von Korinth|Nord-Ostsee-Kanal
+Welches Bundesland hat die meisten Einwohner?|Nordrhein-Westfalen|Bayern|Baden-Württemberg|Niedersachsen
+Was ist die Hauptstadt von Neuseeland?|Wellington|Auckland|Christchurch|Queenstown
+Welche Wüste gilt als trockenste der Erde außerhalb der Pole?|Atacama|Sahara|Gobi|Namib
+Warum entstehen Jahreszeiten?|Die Erdachse ist geneigt|Der Abstand zur Sonne schwankt stark|Der Mond verdeckt Sonnenlicht|Die Erde dreht sich unterschiedlich schnell
+Zu welchem Staat gehört Grönland?|Dänemark|Norwegen|Island|Kanada
+Welches Bundesland hat die meisten Nachbarbundesländer?|Niedersachsen|Hessen|Bayern|Thüringen
+Welche Stadt liegt auf zwei Kontinenten?|Istanbul|Kairo|Moskau|Athen
+Wie heißt der Feuerring aus Vulkanen und Erdbebengebieten rund um einen Ozean?|Pazifischer Feuerring|Atlantischer Rücken|Afrikanischer Graben|Indischer Bogen` },
 { id: "musik", name: "Musik", farbe: "#a21caf", fragen: `
-Wie viele Tasten hat ein normales Klavier?|88|76|80|92
-Wie viele Saiten hat eine Geige?|4|5|6|3
-Wer komponierte „Die Zauberflöte“?|Wolfgang Amadeus Mozart|Johann Sebastian Bach|Richard Wagner|Franz Schubert
-Welcher Komponist verlor sein Gehör?|Ludwig van Beethoven|Joseph Haydn|Frédéric Chopin|Antonio Vivaldi
-Aus welcher Stadt kamen die Beatles?|Liverpool|London|Manchester|Dublin
-Wer war der Sänger von Queen?|Freddie Mercury|David Bowie|Mick Jagger|Elton John
-Zu welcher Instrumentengruppe gehört die Trompete?|Blechbläser|Holzbläser|Streicher|Schlagwerk
-Was bedeutet „forte“ in den Noten?|Laut|Leise|Schnell|Langsam
-Aus welchem Land kommt die Band ABBA?|Schweden|Norwegen|Dänemark|Finnland
-Wer sang das Album „Thriller“?|Michael Jackson|Prince|Stevie Wonder|Lionel Richie
-Wie viele Linien hat ein Notensystem?|5|4|6|7
-Wie viele Saiten hat eine klassische Gitarre?|6|4|5|8
-Wer komponierte „Die vier Jahreszeiten“?|Antonio Vivaldi|Georg Friedrich Händel|Giuseppe Verdi|Joseph Haydn
-Welches Instrument schlägt man mit Stöcken?|Trommel|Harfe|Flöte|Orgel
-Wie heißt die tiefste Männerstimme?|Bass|Tenor|Bariton|Sopran` },
+Wer komponierte die Oper „Carmen“?|Georges Bizet|Giuseppe Verdi|Giacomo Puccini|Jacques Offenbach
+Aus welchem Werk stammt die „Ode an die Freude“?|Beethovens 9. Sinfonie|Mozarts Requiem|Haydns Schöpfung|Brahms’ 1. Sinfonie
+Wie viele Halbtöne hat eine Oktave?|12|7|8|10
+Welcher Komponist schrieb den „Ring des Nibelungen“?|Richard Wagner|Richard Strauss|Johannes Brahms|Franz Liszt
+Welche Tonart hat keine Vorzeichen?|C-Dur|G-Dur|F-Dur|D-Dur
+Welches Album der Beatles zeigt sie auf einem Zebrastreifen?|Abbey Road|Let It Be|Revolver|Help!
+Welcher Musiker erhielt 2016 den Nobelpreis für Literatur?|Bob Dylan|Leonard Cohen|Bruce Springsteen|Paul McCartney
+Welcher Stil entstand Anfang des 20. Jahrhunderts vor allem in New Orleans?|Jazz|Reggae|Techno|Punk
+Welche Band brachte „The Dark Side of the Moon“ heraus?|Pink Floyd|Led Zeppelin|Genesis|Deep Purple
+Aus welchem Land stammt der Reggae?|Jamaika|Kuba|Brasilien|Trinidad und Tobago
+Zu welcher Gruppe gehört das Saxofon?|Holzblasinstrumente|Blechblasinstrumente|Streichinstrumente|Schlaginstrumente
+Was bedeutet „allegro“?|Schnell und munter|Langsam und getragen|Sehr leise|Immer lauter werdend
+Welche Elektropop-Band aus Düsseldorf veröffentlichte „Autobahn“?|Kraftwerk|Tangerine Dream|Rammstein|Die Toten Hosen
+Von wem stammen die „Brandenburgischen Konzerte“?|Johann Sebastian Bach|Georg Friedrich Händel|Georg Philipp Telemann|Joseph Haydn
+Welcher Sänger von Nirvana starb 1994?|Kurt Cobain|Chris Cornell|Eddie Vedder|Layne Staley
+Welche Stadt gilt als Geburtsort des Techno?|Detroit|Berlin|Chicago|London
+Wie heißt ein Musikstück für vier Instrumente?|Quartett|Quintett|Trio|Oktett
+Welcher Komponist schrieb das Ballett „Schwanensee“?|Pjotr Tschaikowsky|Igor Strawinsky|Sergei Prokofjew|Modest Mussorgski
+Welche Schlüssel nutzen Klaviernoten normalerweise?|Violin- und Bassschlüssel|Nur Violinschlüssel|Alt- und Tenorschlüssel|Nur Bassschlüssel
+Welche Künstlerin nahm „Back to Black“ auf?|Amy Winehouse|Adele|Duffy|Lily Allen` },
 { id: "film", name: "Film & Serien", farbe: "#b91c1c", fragen: `
-Wer führte Regie bei „Titanic“ von 1997?|James Cameron|Steven Spielberg|Ridley Scott|Peter Jackson
-Wie heißt der Löwenjunge in „Der König der Löwen“?|Simba|Mufasa|Scar|Balu
-Was für ein Fisch ist Nemo?|Clownfisch|Goldfisch|Doktorfisch|Kugelfisch
-Wie heißt die gelbe Familie aus Springfield?|Simpson|Griffin|Smith|Feuerstein
-Welche Schule besucht Harry Potter?|Hogwarts|Durmstrang|Beauxbatons|Narnia
-Wer ist der Vater von Luke Skywalker?|Darth Vader|Obi-Wan Kenobi|Han Solo|Yoda
-Welches Tier ist in „Ratatouille“ der Koch?|Ratte|Maus|Hamster|Katze
-Wie heißt der Schneemann aus „Die Eiskönigin“?|Olaf|Sven|Kristoff|Hans
-Welche Farbe hat die Pille, mit der Neo in „Matrix“ aufwacht?|Rot|Blau|Grün|Weiß
-Wie heißt der Cowboy in „Toy Story“?|Woody|Buzz|Andy|Rex
-Welcher Superheld heißt eigentlich Bruce Wayne?|Batman|Superman|Spider-Man|Iron Man
-Welche Farbe haben die Schlümpfe?|Blau|Grün|Gelb|Rot
-Wie heißt der grüne Oger aus dem Sumpf?|Shrek|Hulk|Grinch|Yoda
-Welches Schiff kommandiert Jack Sparrow?|Black Pearl|Titanic|Nautilus|Millennium Falke
-Wer spielte den Terminator?|Arnold Schwarzenegger|Sylvester Stallone|Bruce Willis|Vin Diesel` },
+Wer führte Regie bei „Pulp Fiction“?|Quentin Tarantino|Martin Scorsese|David Fincher|Guy Ritchie
+Welcher deutsche Stummfilm von 1927 zeigt eine riesige Zukunftsstadt?|Metropolis|Nosferatu|Das Cabinet des Dr. Caligari|M
+Wie heißt der Chemielehrer aus „Breaking Bad“?|Walter White|Saul Goodman|Jesse Pinkman|Hank Schrader
+Wer drehte „Psycho“ und „Die Vögel“?|Alfred Hitchcock|Orson Welles|Billy Wilder|Stanley Kubrick
+Welcher Film gewann 2020 als erster nicht englischsprachiger den Oscar als bester Film?|Parasite|Roma|Tiger and Dragon|Amour
+Was darf man über den „Fight Club“ nicht?|Darüber sprechen|Dort Schuhe tragen|Früher gehen|Zweimal kämpfen
+Wer komponierte die Musik zu „Star Wars“ und „Der weiße Hai“?|John Williams|Hans Zimmer|Ennio Morricone|Danny Elfman
+Welche Familie kämpft in „Game of Thrones“ unter dem Zeichen des Schattenwolfs?|Stark|Lennister|Baratheon|Targaryen
+Woran erkennen die Figuren in „Inception“, ob sie träumen?|An einem Totem|An einem Tattoo|An einem Codewort|An einer Armbanduhr
+Welcher Regisseur drehte „Shining“ und „2001: Odyssee im Weltraum“?|Stanley Kubrick|Ridley Scott|Francis Ford Coppola|Roman Polański
+Welcher deutsche Film über die Stasi gewann 2007 den Oscar?|Das Leben der Anderen|Good Bye, Lenin!|Der Untergang|Das Boot
+In welcher Stadt spielt „The Wire“?|Baltimore|Chicago|Detroit|Boston
+Welche deutsche Netflix-Serie dreht sich um Zeitreisen in Winden?|Dark|Barbaren|How to Sell Drugs Online (Fast)|1899
+Wie nennt man im Film das Ding, das die Handlung antreibt, aber kaum wichtig ist?|MacGuffin|Cliffhanger|Plot Hole|Cameo
+Wer spielte den Joker in „The Dark Knight“?|Heath Ledger|Joaquin Phoenix|Jack Nicholson|Jared Leto
+Welches Studio schuf „Chihiros Reise ins Zauberland“?|Studio Ghibli|Toei Animation|Pixar|Madhouse
+Welcher Film von 1994 erzählt von Andy Dufresne im Gefängnis?|Die Verurteilten|The Green Mile|Flucht von Alcatraz|Papillon
+Welche Schauspielerin gewann vier Oscars als beste Hauptdarstellerin?|Katharine Hepburn|Meryl Streep|Ingrid Bergman|Audrey Hepburn
+In welchem Jahrzehnt kam mit „Der Jazzsänger“ der erste große Tonfilm ins Kino?|1920er|1900er|1930er|1940er
+Wie heißt die Firma in „The Office“ (USA)?|Dunder Mifflin|Initech|Wernham Hogg|Sterling Cooper` },
 { id: "sport", name: "Sport", farbe: "#4d7c0f", fragen: `
-Wie viele Spieler einer Fußballmannschaft stehen auf dem Platz?|11|9|10|12
-Wie lang ist ein Marathon ungefähr?|42,2 km|40,0 km|38,5 km|45,0 km
-Wie viele Ringe hat das olympische Symbol?|5|4|6|7
-In welcher Sportart gibt es einen „Slam Dunk“?|Basketball|Volleyball|Tennis|Handball
-Wer gewann die Fußball-WM 2014?|Deutschland|Argentinien|Brasilien|Spanien
-In welcher Stadt wird Wimbledon gespielt?|London|Paris|New York|Melbourne
-Welche Farbe hat das Führungstrikot der Tour de France?|Gelb|Grün|Rosa|Weiß
-Wie viele Löcher hat eine volle Golfrunde?|18|9|12|21
-Wer hält den 100-Meter-Weltrekord von 9,58 Sekunden?|Usain Bolt|Carl Lewis|Tyson Gay|Yohan Blake
-Wie viele Kegel stehen beim Bowling?|10|9|8|12
-Wie lange dauert ein Fußballspiel ohne Verlängerung?|90 Minuten|80 Minuten|60 Minuten|100 Minuten
-In welcher Sportart kämpft man auf einer Matte um einen „Ippon“?|Judo|Boxen|Fechten|Ringen
-Alle wie viele Jahre finden Olympische Sommerspiele statt?|4|2|3|5
-Womit schlägt man beim Badminton?|Schläger|Hand|Keule|Stock
-Wie viele Sätze muss man im Volleyball normalerweise zum Sieg gewinnen?|3|2|4|5` },
+Wie viele Punkte bringt ein Touchdown ohne Zusatzversuch?|6|7|3|5
+Welches Land gewann die erste Fußball-WM 1930?|Uruguay|Brasilien|Argentinien|Italien
+Welche vier Turniere bilden den Grand Slam im Tennis?|Melbourne, Paris, Wimbledon, New York|Rom, Paris, London, Madrid|Miami, Monte Carlo, London, Tokio|Dubai, Paris, Wien, New York
+Mit welcher Disziplin endet der Zehnkampf der Männer?|1500-Meter-Lauf|Speerwurf|Hochsprung|100-Meter-Lauf
+Welche drei Disziplinen gehören zum klassischen Triathlon?|Schwimmen, Radfahren, Laufen|Laufen, Rudern, Radfahren|Schwimmen, Reiten, Laufen|Klettern, Radfahren, Laufen
+Wie lang ist die Schwimmstrecke beim Ironman?|3,8 km|1,5 km|5,0 km|10,0 km
+Wie viele Spieler einer Handballmannschaft stehen mit Torwart auf dem Feld?|7|6|8|9
+Wer gewann als Boxer den „Rumble in the Jungle“ 1974?|Muhammad Ali|George Foreman|Joe Frazier|Ken Norton
+Wo fanden 1896 die ersten Olympischen Spiele der Neuzeit statt?|Athen|Paris|London|Rom
+Welche Sportart verbindet Skilanglauf und Schießen?|Biathlon|Nordische Kombination|Skeleton|Telemark
+Wie viele Punkte schafft man beim Darts höchstens mit drei Pfeilen?|180|170|150|200
+Was ist beim Golf ein „Birdie“?|Ein Schlag unter Par|Zwei Schläge unter Par|Ein Schlag über Par|Ein Loch mit einem Schlag
+Welcher Fahrer gewann sieben Formel-1-Titel und fuhr lange für Ferrari?|Michael Schumacher|Sebastian Vettel|Niki Lauda|Ayrton Senna
+Welche Schwimmart ist bei Wettkämpfen die langsamste?|Brust|Rücken|Schmetterling|Freistil
+Wie hoch hängt der Basketballkorb?|3,05 m|2,75 m|3,25 m|2,90 m
+Welche Farbe trägt der beste Bergfahrer der Tour de France?|Weiß mit roten Punkten|Grün|Gelb|Weiß
+Welches Team gewann im WM-Halbfinale 2014 mit 7:1 gegen Brasilien?|Deutschland|Niederlande|Argentinien|Spanien
+Wer hat die meisten olympischen Goldmedaillen gewonnen?|Michael Phelps|Usain Bolt|Mark Spitz|Carl Lewis
+Welche Schachfigur kann als einzige andere Figuren überspringen?|Springer|Läufer|Turm|Dame
+Wie viele Minuten dauert ein Drittel beim Eishockey?|20|15|25|30` },
 { id: "literatur", name: "Literatur", farbe: "#57534e", fragen: `
-Wer schrieb „Faust“?|Johann Wolfgang von Goethe|Friedrich Schiller|Heinrich Heine|Thomas Mann
-Wer schrieb „Romeo und Julia“?|William Shakespeare|Charles Dickens|Oscar Wilde|Jane Austen
-Wer schrieb „Die unendliche Geschichte“?|Michael Ende|Erich Kästner|Otfried Preußler|Cornelia Funke
-Von wem stammt „Die Verwandlung“?|Franz Kafka|Hermann Hesse|Bertolt Brecht|Max Frisch
-Wer erfand Pippi Langstrumpf?|Astrid Lindgren|Enid Blyton|Selma Lagerlöf|Tove Jansson
-Welcher Detektiv wohnt in der Baker Street 221B?|Sherlock Holmes|Hercule Poirot|Kommissar Maigret|Philip Marlowe
-Wer schrieb „Der Herr der Ringe“?|J. R. R. Tolkien|C. S. Lewis|George R. R. Martin|Terry Pratchett
-In welchem Buch jagt Kapitän Ahab einen Wal?|Moby-Dick|Die Schatzinsel|Robinson Crusoe|Der Seewolf
-Von wem ist „Der kleine Prinz“?|Antoine de Saint-Exupéry|Jules Verne|Victor Hugo|Albert Camus
-Was verliert Aschenputtel auf der Treppe?|Einen Schuh|Einen Ring|Ihre Krone|Einen Spiegel
-Wer schrieb die „Harry Potter“-Bücher?|J. K. Rowling|Suzanne Collins|Stephenie Meyer|Cornelia Funke
-Welche Brüder sammelten Märchen wie „Hänsel und Gretel“?|Grimm|Mann|Humboldt|Schlegel
-Wer schrieb „Emil und die Detektive“?|Erich Kästner|Michael Ende|James Krüss|Wilhelm Busch
-Wie heißen die zwei Lausbuben von Wilhelm Busch?|Max und Moritz|Hanni und Nanni|Tom und Huck|Ernie und Bert
-Wer schrieb „1984“?|George Orwell|Aldous Huxley|Ray Bradbury|H. G. Wells` },
+Wer schrieb „Die Blechtrommel“?|Günter Grass|Heinrich Böll|Martin Walser|Siegfried Lenz
+Welcher Roman beginnt mit der Verhaftung von Josef K.?|Der Process|Das Schloss|Die Verwandlung|Amerika
+Wer schrieb „Die Räuber“ und „Kabale und Liebe“?|Friedrich Schiller|Gotthold Ephraim Lessing|Johann Wolfgang von Goethe|Georg Büchner
+Von wem stammt „Schöne neue Welt“?|Aldous Huxley|George Orwell|Ray Bradbury|Margaret Atwood
+Welcher Roman von Thomas Mann erzählt vom Verfall einer Lübecker Kaufmannsfamilie?|Buddenbrooks|Der Zauberberg|Doktor Faustus|Felix Krull
+Wer schrieb „Schuld und Sühne“?|Fjodor Dostojewski|Leo Tolstoi|Anton Tschechow|Nikolai Gogol
+Welches Stück von Lessing enthält die Ringparabel?|Nathan der Weise|Emilia Galotti|Minna von Barnhelm|Miss Sara Sampson
+Wer ist der Autor der „Göttlichen Komödie“?|Dante Alighieri|Giovanni Boccaccio|Francesco Petrarca|Niccolò Machiavelli
+Welche Irrfahrt beschreibt Homer nach dem Krieg um Troja?|Die Odyssee|Die Aeneis|Die Ilias|Die Argonautika
+Wer schrieb „Stolz und Vorurteil“?|Jane Austen|Emily Brontë|Virginia Woolf|Mary Shelley
+Wer schuf „Frankenstein“?|Mary Shelley|Bram Stoker|Edgar Allan Poe|Robert Louis Stevenson
+Welches Theater prägte Bertolt Brecht?|Episches Theater|Absurdes Theater|Naturalistisches Theater|Commedia dell’arte
+Was ist ein Sonett?|Ein Gedicht mit 14 Versen|Ein Gedicht mit 17 Silben|Ein Drama in fünf Akten|Ein Roman in Briefen
+Wer schrieb „Der Fremde“?|Albert Camus|Jean-Paul Sartre|Marcel Proust|Samuel Beckett
+Wer schrieb „Hundert Jahre Einsamkeit“?|Gabriel García Márquez|Isabel Allende|Mario Vargas Llosa|Jorge Luis Borges
+Welche Figur kämpft bei Cervantes gegen Windmühlen?|Don Quijote|Sancho Panza|Don Juan|Gil Blas
+Welche Form hat „Die Leiden des jungen Werthers“?|Briefroman|Versepos|Novelle|Tagebuchdrama
+Welches Stilmittel steckt in „Der Himmel weint“?|Personifikation|Alliteration|Anapher|Ironie
+Wer schrieb „Homo faber“?|Max Frisch|Friedrich Dürrenmatt|Peter Handke|Hermann Hesse
+Welcher Dichter schrieb „Der Panther“?|Rainer Maria Rilke|Paul Celan|Gottfried Benn|Joseph von Eichendorff` },
 { id: "essen", name: "Essen & Trinken", farbe: "#b45309", fragen: `
-Woraus wird Tofu hergestellt?|Sojabohnen|Reis|Kichererbsen|Weizen
-Aus welchem Land stammt die Paella?|Spanien|Italien|Portugal|Mexiko
-Was ist die Hauptzutat von Guacamole?|Avocado|Gurke|Erbsen|Paprika
-Welches Gewürz ist nach Gewicht meist am teuersten?|Safran|Vanille|Zimt|Kardamom
-Aus welcher Frucht wird Wein gemacht?|Weintrauben|Äpfel|Kirschen|Pflaumen
-Was ist Sushi vor allem?|Gesäuerter Reis mit Belag|Gebratene Nudeln|Klare Suppe|Gedämpftes Brot
-Woraus besteht Hummus vor allem?|Kichererbsen|Linsen|Bohnen|Mais
-Was macht Hefeteig locker?|Kohlendioxid|Sauerstoff|Wasserstoff|Helium
-Aus welcher Stadt stammt die Pizza Margherita?|Neapel|Rom|Mailand|Venedig
-Wozu zählt die Erdnuss botanisch?|Hülsenfrüchte|Nussfrüchte|Steinobst|Wurzelgemüse
-Woraus wird Käse hauptsächlich gemacht?|Milch|Eier|Mehl|Butter
-Aus welchem Land kommt das Gericht Fish and Chips?|Großbritannien|Frankreich|Schweden|Italien
-Welche Bohne steckt in Schokolade?|Kakaobohne|Kaffeebohne|Sojabohne|Vanilleschote
-Welche Zutat macht Chili scharf?|Capsaicin|Koffein|Glukose|Menthol
-Was ist Mozzarella?|Käse|Wurst|Brot|Nudeln` },
+Welcher Geschmack gilt neben süß, sauer, salzig und bitter als fünfter?|Umami|Scharf|Metallisch|Herb
+Welche Reaktion bräunt Steak und Brotkruste?|Maillard-Reaktion|Fermentation|Oxidation von Eisen|Gelierung
+Woraus wird Whisky vor allem gebrannt?|Getreide|Trauben|Zuckerrohr|Agave
+Welche Zutaten kommen in ein klassisches Pesto alla genovese?|Basilikum, Pinienkerne, Parmesan|Petersilie, Walnüsse, Feta|Rucola, Mandeln, Ricotta|Oregano, Cashews, Mozzarella
+Was bedeutet „al dente“?|Bissfest|Sehr weich|Gut gewürzt|Lauwarm
+Aus welcher Pflanze wird Tequila gewonnen?|Blaue Agave|Kaktusfeige|Mais|Zuckerrohr
+Wie heißt das Protein, das Weizenteig elastisch macht?|Gluten|Kasein|Kollagen|Albumin
+Welches Land produziert den meisten Kaffee?|Brasilien|Kolumbien|Äthiopien|Vietnam
+Welche Zutaten nennt das deutsche Reinheitsgebot von 1516?|Wasser, Gerste, Hopfen|Wasser, Weizen, Hefe|Wasser, Malz, Zucker|Wasser, Roggen, Honig
+Was ist Kimchi?|Fermentiertes Gemüse aus Korea|Gegrilltes Fleisch aus Japan|Reisnudeln aus Vietnam|Süße Suppe aus China
+Welches Vitamin fehlte Seefahrern, die an Skorbut litten?|Vitamin C|Vitamin A|Vitamin D|Vitamin E
+Woraus besteht eine klassische Béchamelsauce?|Butter, Mehl und Milch|Eigelb, Butter und Essig|Öl, Ei und Senf|Tomaten, Öl und Basilikum
+Welcher Käse gehört traditionell in griechischen Salat?|Feta|Gouda|Gruyère|Brie
+Welcher Tee wird nach der Ernte fast nicht oxidiert?|Grüner Tee|Schwarzer Tee|Oolong|Pu-Erh
+Womit wird ein klassisches Risotto gemacht?|Arborio-Reis|Basmatireis|Jasminreis|Bulgur
+Welcher Schaumwein darf nur aus einer bestimmten Region Frankreichs kommen?|Champagner|Prosecco|Cava|Sekt
+Wie viele Kilokalorien hat ein Gramm Fett ungefähr?|9|4|7|2
+Was ist Ceviche?|In Zitrussaft marinierter roher Fisch|Eintopf mit Bohnen|Gefüllte Maisfladen|Frittierte Kochbananen
+Woraus wird Falafel hierzulande meistens gemacht?|Kichererbsen|Kidneybohnen|Erdnüsse|Mungbohnen
+Was passiert beim Blanchieren?|Kurz in kochendes Wasser, dann kalt abschrecken|Lange bei niedriger Hitze garen|In viel Fett ausbacken|Über Rauch haltbar machen` },
 { id: "weltraum", name: "Weltraum", farbe: "#312e81", fragen: `
-Welcher Planet ist der Sonne am nächsten?|Merkur|Venus|Mars|Erde
-Welches ist der größte Planet im Sonnensystem?|Jupiter|Saturn|Neptun|Uranus
-Wer betrat als erster Mensch den Mond?|Neil Armstrong|Buzz Aldrin|Juri Gagarin|Michael Collins
-Wie heißt unsere Galaxie?|Milchstraße|Andromeda|Orionnebel|Magellansche Wolke
-Welcher Planet heißt auch der Rote Planet?|Mars|Venus|Jupiter|Merkur
-Wie lange braucht das Sonnenlicht ungefähr zur Erde?|8 Minuten|8 Sekunden|80 Minuten|8 Stunden
-Wer war der erste Mensch im All?|Juri Gagarin|Alan Shepard|John Glenn|Neil Armstrong
-Wie viele Planeten hat das Sonnensystem?|8|7|9|10
-Was ist die Sonne?|Ein Stern|Ein Planet|Ein Komet|Ein Mond
-Wie heißt der erste Satellit im All?|Sputnik 1|Explorer 1|Apollo 1|Wostok 1
-Welcher Planet ist für seine auffälligen Ringe bekannt?|Saturn|Mars|Venus|Merkur
-In welchem Jahr landeten erstmals Menschen auf dem Mond?|1969|1961|1972|1959
-Wie heißt der Mond, der um die Erde kreist, auf Lateinisch?|Luna|Sol|Terra|Stella
-Welcher Planet ist der heißeste im Sonnensystem?|Venus|Merkur|Mars|Jupiter
-Wie lange braucht die Erde ungefähr für eine Runde um die Sonne?|365 Tage|30 Tage|24 Stunden|100 Tage` },
+Was ist ein Lichtjahr?|Eine Entfernung|Eine Zeitspanne|Eine Helligkeit|Eine Geschwindigkeit
+Welcher Prozess lässt die Sonne leuchten?|Kernfusion|Kernspaltung|Chemische Verbrennung|Radioaktiver Zerfall
+Zu welcher Gruppe gehört Pluto seit 2006?|Zwergplaneten|Gasriesen|Kometen|Monde
+Welcher Stern ist der Sonne am nächsten?|Proxima Centauri|Sirius|Beteigeuze|Polarstern
+Wie alt ist das Universum ungefähr?|13,8 Milliarden Jahre|4,6 Milliarden Jahre|6,5 Milliarden Jahre|65 Milliarden Jahre
+Wie heißt die Grenze, hinter der dem Schwarzen Loch nichts entkommt?|Ereignishorizont|Heliopause|Roche-Grenze|Akkretionsscheibe
+Welcher Mond hat eine dichte Atmosphäre und Seen aus Methan?|Titan|Europa|Io|Phobos
+Wer stellte die Gesetze der Planetenbahnen als Ellipsen auf?|Johannes Kepler|Nikolaus Kopernikus|Tycho Brahe|Galileo Galilei
+Wodurch entstehen Ebbe und Flut hauptsächlich?|Anziehungskraft des Mondes|Wind über dem Meer|Drehung des Erdkerns|Wärme der Sonne
+Zwischen welchen Planeten liegt der Asteroidengürtel?|Mars und Jupiter|Erde und Mars|Jupiter und Saturn|Venus und Erde
+Welche Raumsonde ist am weitesten von der Erde entfernt?|Voyager 1|Voyager 2|New Horizons|Pioneer 11
+Was bleibt nach dem Ende eines sonnenähnlichen Sterns übrig?|Weißer Zwerg|Schwarzes Loch|Neutronenstern|Roter Riese
+Wie heißt der größte Vulkan auf dem Mars?|Olympus Mons|Mauna Kea|Valles Marineris|Maxwell Montes
+Wer war 1978 der erste Deutsche im All?|Sigmund Jähn|Ulf Merbold|Ulrich Walter|Thomas Reiter
+Welches Weltraumteleskop startete Weihnachten 2021?|James Webb|Hubble|Kepler|Spitzer
+Wann gibt es eine Sonnenfinsternis?|Bei Neumond|Bei Vollmond|Bei Halbmond|Unabhängig von der Mondphase
+Welcher Planet dreht sich fast liegend um die Sonne?|Uranus|Neptun|Saturn|Mars
+Wer entdeckte 1610 die vier größten Jupitermonde?|Galileo Galilei|Isaac Newton|Christiaan Huygens|Edmond Halley
+Was untersuchte die Mission Rosetta?|Einen Kometen|Den Merkur|Die Sonne|Einen Saturnmond
+Wie lange dauert ein Umlauf der ISS um die Erde ungefähr?|90 Minuten|24 Stunden|12 Stunden|10 Minuten` },
 { id: "spiele", name: "Videospiele", farbe: "#6d28d9", fragen: `
-Welche Farbe hat die Mütze von Mario?|Rot|Grün|Blau|Gelb
-In welchem Spiel baut man eine Welt aus Blöcken mit Creepern?|Minecraft|Terraria|Fortnite|Portal
-Wie heißt der Held von „The Legend of Zelda“?|Link|Zelda|Ganon|Epona
-Welches Pokémon ist gelb und macht Donnerblitz?|Pikachu|Glumanda|Schiggy|Evoli
-Aus welchem Land stammt der Erfinder von Tetris?|Russland|Japan|USA|Polen
-Welche Firma stellt die PlayStation her?|Sony|Nintendo|Microsoft|Sega
-Was für ein Tier ist Sonic?|Igel|Fuchs|Maulwurf|Stachelschwein
-Wie heißt der gelbe Punktefresser im Labyrinth?|Pac-Man|Q*bert|Kirby|Bomberman
-Wie heißt der Rätselklassiker mit „GLaDOS“?|Portal|Half-Life|BioShock|Myst
-Wie viele Steinteile hat jede Figur in Tetris?|4|3|5|6
-Wie heißt Marios Bruder?|Luigi|Wario|Yoshi|Toad
-Welche Firma entwickelte die Switch?|Nintendo|Sony|Sega|Atari
-In welchem Spiel springen 100 Spieler aus einem fliegenden Bus?|Fortnite|Minecraft|Among Us|Rocket League
-Womit spielt man in „Rocket League“ Fußball?|Mit Autos|Mit Panzern|Mit Robotern|Mit Flugzeugen
-Wie heißt der Verräter in „Among Us“?|Impostor|Creeper|Boss|Ghost` },
+Wie heißt der Hexer aus „The Witcher“?|Geralt von Riva|Vesemir|Rittersporn|Letho
+In welcher fiktiven Stadt spielt „GTA V“?|Los Santos|Liberty City|Vice City|San Fierro
+Wer entwickelte Super Mario und Zelda?|Shigeru Miyamoto|Hideo Kojima|Satoru Iwata|Gunpei Yokoi
+Welches Studio machte „Dark Souls“ und „Elden Ring“?|FromSoftware|Capcom|Square Enix|Bandai Namco
+In welchem Jahr erschien der erste Game Boy in Japan?|1989|1983|1995|1998
+Welcher Spieleklassiker von 1972 ahmt Tischtennis nach?|Pong|Space Invaders|Asteroids|Breakout
+Wie heißt die Heldin von „Tomb Raider“?|Lara Croft|Jill Valentine|Samus Aran|Aloy
+Welche Firma steht hinter „League of Legends“?|Riot Games|Blizzard|Valve|Epic Games
+Welche Stadt taucht unter dem Meer in „BioShock“ auf?|Rapture|Columbia|Midgar|Arkham
+Was bedeutet NPC?|Non-Player Character|New Player Center|Next Playable Chapter|Network Play Code
+Welches Spiel begann als Mod für „Warcraft III“ und prägte das MOBA-Genre?|Defense of the Ancients|Counter-Strike|Smite|Heroes of Newerth
+Wie heißt der Schauplatz von „The Elder Scrolls V“?|Himmelsrand|Morrowind|Cyrodiil|Hochfels
+Welche drei Starter gab es in Pokémon Rot und Blau?|Bisasam, Glumanda, Schiggy|Endivie, Feurigel, Karnimani|Geckarbor, Flemmli, Hydropi|Pikachu, Evoli, Mauzi
+Welche Reihe erzählt vom Kampf der Assassinen gegen die Templer?|Assassin’s Creed|Prince of Persia|Dishonored|Hitman
+Welcher Held schleicht sich durch „Metal Gear Solid“?|Solid Snake|Sam Fisher|Agent 47|Leon Kennedy
+Welche Firma betreibt die Spieleplattform Steam?|Valve|Epic Games|Ubisoft|Electronic Arts
+Wie heißt der Bauernhof-Hit von Einzelentwickler ConcernedApe?|Stardew Valley|Harvest Moon|Animal Crossing|Farmville
+Wer ist der männliche Held in „The Last of Us“?|Joel|Nathan Drake|Arthur Morgan|Kratos
+In welcher Reihe führt man Zivilisationen rundenweise von der Steinzeit bis in die Zukunft?|Civilization|Age of Empires|Anno|StarCraft
+Welche Genrebezeichnung steht für zufällige Level und dauerhaften Tod?|Roguelike|Metroidvania|Sandbox|Battle Royale` },
+{ id: "erotik", name: "Erotik", farbe: "#9f1239", fragen: `
+Welche griechische Gottheit gab der Erotik ihren Namen?|Eros|Dionysos|Hermes|Apollon
+Aus welchem Land stammt das „Kamasutra“?|Indien|Japan|Persien|China
+Wer veröffentlichte 1948 und 1953 berühmte Reports über das Sexualverhalten?|Alfred Kinsey|Sigmund Freud|Oswalt Kolle|Wilhelm Reich
+Nach welchem Autor ist der Sadismus benannt?|Marquis de Sade|Giacomo Casanova|Leopold von Sacher-Masoch|Honoré de Balzac
+Welcher Venezianer wurde durch die Memoiren seiner Liebschaften berühmt?|Giacomo Casanova|Marco Polo|Antonio Vivaldi|Tizian
+Wer schrieb „Lady Chatterleys Liebhaber“?|D. H. Lawrence|Henry Miller|James Joyce|Oscar Wilde
+Welches Hormon heißt umgangssprachlich Kuschelhormon?|Oxytocin|Adrenalin|Melatonin|Insulin
+Wann kam die Antibabypille in der Bundesrepublik auf den Markt?|1961|1949|1975|1983
+Welche Verhütungsmethode schützt auch vor vielen sexuell übertragbaren Infektionen?|Kondom|Pille|Hormonspirale|Verhütungsring
+Wer gründete 1953 den „Playboy“?|Hugh Hefner|Larry Flynt|Bob Guccione|Helmut Newton
+Welche Unternehmerin eröffnete 1962 in Flensburg den ersten Sexshop der Welt?|Beate Uhse|Alice Schwarzer|Dolly Buster|Jil Sander
+Welches Hormon steuert bei allen Geschlechtern die Libido maßgeblich mit?|Testosteron|Thyroxin|Insulin|Melatonin
+Wer schrieb „Fifty Shades of Grey“?|E. L. James|Stephenie Meyer|Anaïs Nin|Charlotte Roche
+Wer gründete 1919 in Berlin das Institut für Sexualwissenschaft?|Magnus Hirschfeld|Sigmund Freud|Alfred Kinsey|Wilhelm Reich
+Was wurde in Deutschland 1994 endgültig aus dem Strafgesetzbuch gestrichen?|Paragraf 175 gegen Homosexualität|Paragraf 218 zur Abtreibung|Das Verbot der Pille|Das Verbot von Sexshops
+Wie heißen japanische Holzschnitte mit erotischen Motiven?|Shunga|Haiku|Origami|Kabuki
+Welcher Tanz aus Buenos Aires galt anfangs als anrüchig?|Tango|Walzer|Flamenco|Foxtrott
+Welcher Wirkstoff steckt in Viagra?|Sildenafil|Ibuprofen|Metformin|Loratadin
+Welcher Film von 1992 machte Sharon Stone durch eine Verhörszene berühmt?|Basic Instinct|Eyes Wide Shut|9½ Wochen|Eine verhängnisvolle Affäre
+Wofür steht das „S“ in der Abkürzung STI?|Sexuell|Seltene|Spontan|Systemisch` },
 ].map(k => ({ ...k, fragen: k.fragen.trim().split("\n").map(z => { const [f, ...a] = z.split("|"); return { f, a }; }) }));

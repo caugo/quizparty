@@ -37,7 +37,7 @@ const Netz = window.claude || !window.RTCPeerConnection ? null : (() => {
       if (m?.t === "hallo" && typeof m.token === "string") {
         const platz = raum.sitze[1];
         if (platz && platz.token !== m.token) return sende(l, { t: "voll" });
-        if (!platz) raum.sitze[1] = { token: m.token, name: String(m.name ?? "").trim().slice(0, 16) || "Gast", fig: [0, 1, 2, 3].includes(m.fig) ? m.fig : 0 };
+        if (!platz) raum.sitze[1] = { token: m.token, name: String(m.name ?? "").trim().slice(0, 16) || "Gast", fig: Number.isInteger(m.fig) && m.fig >= 0 && m.fig < Brett.FIGUREN.length ? m.fig : 0 };
         const alt = leitung; leitung = l; l.platz = 1; sichere();
         if (alt && alt !== l) { sende(alt, { t: "ersetzt" }); setTimeout(() => alt.close(), 500); }
         sende(l, zustand(1)); return melde({ t: "sitze", sitze: sitze() });
