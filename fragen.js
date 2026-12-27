@@ -317,3 +317,115 @@ Welcher Wirkstoff steckt in Viagra?|Sildenafil|Ibuprofen|Metformin|Loratadin
 Welcher Film von 1992 machte Sharon Stone durch eine Verhörszene berühmt?|Basic Instinct|Eyes Wide Shut|9½ Wochen|Eine verhängnisvolle Affäre
 Wofür steht das „S“ in der Abkürzung STI?|Sexuell|Seltene|Spontan|Systemisch` },
 ].map(k => ({ ...k, fragen: k.fragen.trim().split("\n").map(z => { const [f, ...a] = z.split("|"); return { f, a }; }) }));
+
+// Schätzfragen. Pro Zeile: Frage | Zahl | Einheit. Bei der Einheit Jahr wird die Zahl ohne Punkt geschrieben.
+const SCHAETZFRAGEN = `
+Wie hoch ist der Eiffelturm mit Antenne?|330|Meter
+Wie viele Knochen hat ein erwachsener Mensch?|206|Knochen
+In welchem Jahr wurde die Universität Heidelberg gegründet?|1386|Jahr
+Wie lang ist der Rhein?|1233|Kilometer
+Wie hoch ist die Zugspitze?|2962|Meter
+Wie hoch ist der Mount Everest?|8849|Meter
+Wie weit ist der Mond im Mittel von der Erde entfernt?|384400|Kilometer
+Wie viele Meter legt Schall in Luft bei 20 °C pro Sekunde zurück?|343|Meter
+Welchen Durchmesser hat die Erde am Äquator?|12756|Kilometer
+Wie viele Mitgliedstaaten haben die Vereinten Nationen?|193|Staaten
+Wie viele Stufen führen auf den Südturm des Kölner Doms?|533|Stufen
+Wie hoch ist der Kölner Dom?|157|Meter
+Wie hoch ist der Berliner Fernsehturm?|368|Meter
+Wie lang war die Berliner Mauer rund um West-Berlin?|155|Kilometer
+In welchem Jahr wurde der Suezkanal eröffnet?|1869|Jahr
+In welchem Jahr entdeckte Wilhelm Conrad Röntgen die nach ihm benannten Strahlen?|1895|Jahr
+Wie viele Minuten hat eine Woche?|10080|Minuten
+Wie viele Sekunden hat ein Tag?|86400|Sekunden
+Wie lang ist der Nil ungefähr?|6650|Kilometer
+Wie tief ist der Marianengraben an seiner tiefsten Stelle ungefähr?|10935|Meter
+Wie schwer ist das Gehirn eines Erwachsenen im Schnitt ungefähr?|1400|Gramm
+Wie viele Karten hat das klassische UNO-Spiel?|108|Karten
+Wie viele Spielsteine hat das deutsche Scrabble?|102|Steine
+Wie viele Meter hat ein Marathon genau?|42195|Meter
+Wie lang war die Titanic?|269|Meter
+Wie viele Jahre vor Christus wurde Rom der Sage nach gegründet?|753|Jahre
+In welchem Jahr wurde Wolfgang Amadeus Mozart geboren?|1756|Jahr
+In welchem Jahr wurde Johann Wolfgang von Goethe geboren?|1749|Jahr
+In welchem Jahr kam das erste iPhone auf den Markt?|2007|Jahr
+In welchem Jahr wurde das erste Video auf YouTube hochgeladen?|2005|Jahr
+In welchem Jahr brach der Vulkan Krakatau verheerend aus?|1883|Jahr
+In welchem Jahr wurde die Freiheitsstatue in New York eingeweiht?|1886|Jahr
+In welchem Jahr wurde die Magna Carta besiegelt?|1215|Jahr
+Wie hoch ist die Freiheitsstatue mit Sockel?|93|Meter
+Wie hoch ist der Burj Khalifa?|828|Meter
+Wie hoch war die Cheops-Pyramide ursprünglich ungefähr?|147|Meter
+Wie hoch ist der Schiefe Turm von Pisa ungefähr?|56|Meter
+Wie lang ist die Golden Gate Bridge insgesamt?|2737|Meter
+Bei wie viel Grad Celsius schmilzt Eisen?|1538|Grad
+Bei wie viel Grad Celsius schmilzt Gold?|1064|Grad
+Wie heiß ist die Oberfläche der Sonne ungefähr?|5500|Grad Celsius
+Wie viele Erdentage braucht der Mars für eine Runde um die Sonne?|687|Tage
+Wie viele Jahre braucht der Saturn für eine Runde um die Sonne ungefähr?|29|Jahre
+Wie breit ist ein Fußballtor?|732|Zentimeter
+Wie viele Monate ist eine Elefantenkuh ungefähr trächtig?|22|Monate
+Wie viele Zähne hat ein ausgewachsener Hund normalerweise?|42|Zähne
+Welche Nummer trägt der letzte Artikel des Grundgesetzes?|146|Artikel
+Wie viele Jahre dauerte der Hundertjährige Krieg?|116|Jahre
+Wie viele Kinder hatte Johann Sebastian Bach?|20|Kinder
+Wie viele nummerierte Sinfonien schrieb Joseph Haydn?|104|Sinfonien
+Wie viele Oscars gewann „Titanic“?|11|Oscars
+In welchem Jahr startete die Serie „Die Simpsons“ in den USA?|1989|Jahr
+Wie viele Elemente umfasst das Periodensystem?|118|Elemente
+Wie viele Buchstaben hat das griechische Alphabet?|24|Buchstaben
+Wie viele Haare hat ein Mensch im Schnitt ungefähr auf dem Kopf?|100000|Haare
+Wie viele Kilometer legt Licht im Vakuum pro Sekunde zurück?|299792|Kilometer
+Wie lang ist der Äquator?|40075|Kilometer
+Wie groß ist die Fläche Deutschlands ungefähr?|357600|Quadratkilometer
+Wie groß ist die Fläche Berlins?|891|Quadratkilometer
+Wie hoch ist der Brocken?|1141|Meter
+Wie tief ist der Bodensee an seiner tiefsten Stelle?|251|Meter
+Wie weit ist es per Luftlinie von Berlin nach Paris ungefähr?|878|Kilometer
+In wie viele Kapitel ist das „Kamasutra“ eingeteilt?|36|Kapitel
+In welchem Jahr erschien die erste Ausgabe des „Playboy“?|1953|Jahr
+`.trim().split("\n").map(z => { const [f, zahl, einheit] = z.split("|"); return { f, zahl: +zahl, einheit }; });
+
+// Schwere Fragen an der Barriere vor dem Ziel, gleiches Format wie oben
+const BARRIERE = { id: "barriere", name: "Barriere", farbe: "#8c1a24", fragen: `
+Welcher Satz begrenzt jedes widerspruchsfreie, hinreichend starke formale System?|Gödelscher Unvollständigkeitssatz|Satz des Euklid|Fermats letzter Satz|Satz von Bayes
+Welche Schlacht beendete 1453 das Byzantinische Reich?|Fall von Konstantinopel|Schlacht bei Manzikert|Schlacht bei Lepanto|Schlacht auf dem Amselfeld
+Welcher Philosoph schrieb die „Kritik der reinen Vernunft“?|Immanuel Kant|Georg W. F. Hegel|Arthur Schopenhauer|Gottfried W. Leibniz
+Welches Enzym schreibt in Retroviren RNA in DNA um?|Reverse Transkriptase|RNA-Polymerase|Ligase|Helikase
+Wie heißt die Hauptstadt von Kasachstan heute?|Astana|Almaty|Taschkent|Bischkek
+Welches Teilchen wurde 2012 am CERN nachgewiesen?|Higgs-Boson|Neutrino|Positron|Top-Quark
+Wer schrieb „Ulysses“?|James Joyce|Marcel Proust|T. S. Eliot|Ezra Pound
+Welche Laufzeit hat Mergesort im schlechtesten Fall?|O(n log n)|O(n²)|O(n)|O(log n)
+Welcher Vertrag gründete 1957 die Europäische Wirtschaftsgemeinschaft?|Römische Verträge|Vertrag von Maastricht|Vertrag von Lissabon|Schengener Abkommen
+Welcher Maler schuf „Der Garten der Lüste“?|Hieronymus Bosch|Pieter Bruegel der Ältere|Jan van Eyck|Matthias Grünewald
+Welches Element hat das Symbol W?|Wolfram|Wismut|Vanadium|Wasserstoff
+Welcher Hirnnerv ist der zehnte?|Nervus vagus|Nervus opticus|Nervus facialis|Nervus trigeminus
+Wer war 1969 bis 1974 Präsident der USA?|Richard Nixon|Lyndon B. Johnson|Gerald Ford|Jimmy Carter
+Welche Stadt war von 1949 bis 1990 Hauptstadt der Bundesrepublik?|Bonn|Frankfurt am Main|Berlin|Köln
+Wie heißt der Grenzwert von (1 + 1/n)ⁿ für n gegen unendlich?|Eulersche Zahl e|Kreiszahl π|Goldener Schnitt|Unendlich
+Welcher Komponist schrieb „Le sacre du printemps“?|Igor Strawinsky|Claude Debussy|Maurice Ravel|Erik Satie
+Welcher Fluss mündet in das Kaspische Meer?|Wolga|Don|Dnepr|Donau
+Welcher Ökonom schrieb „Der Wohlstand der Nationen“?|Adam Smith|John Maynard Keynes|David Ricardo|Karl Marx
+Welche Theorie beschreibt die Bewegung der Erdkruste in Platten?|Plattentektonik|Neptunismus|Isostasie|Aktualismus
+Wer führte Regie bei „Citizen Kane“?|Orson Welles|John Ford|Howard Hawks|Billy Wilder
+Welches Land gehörte nie zum Warschauer Pakt?|Jugoslawien|Ungarn|Bulgarien|Albanien
+Welche Zuckerart steckt neben Phosphat im Rückgrat der DNA?|Desoxyribose|Glukose|Fruktose|Laktose
+Welcher Dichter schrieb „Todesfuge“?|Paul Celan|Nelly Sachs|Gottfried Benn|Georg Trakl
+Welche Einheit hat die magnetische Flussdichte?|Tesla|Henry|Weber|Farad
+Welcher römische Kaiser ließ den Wall in Nordengland bauen?|Hadrian|Trajan|Augustus|Mark Aurel
+Wer gilt als Begründer der Psychoanalyse?|Sigmund Freud|Carl Gustav Jung|Alfred Adler|Wilhelm Wundt
+Welches Volk baute Angkor Wat?|Khmer|Cham|Thai|Birmanen
+Wie heißt die Oberfläche mit nur einer Seite?|Möbiusband|Torus|Hyperboloid|Tetraeder
+Welcher Staat hat die meisten Pyramiden der Welt?|Sudan|Ägypten|Mexiko|Peru
+Welches Schiff brachte Charles Darwin um die Welt?|HMS Beagle|HMS Endeavour|HMS Victory|HMS Bounty
+Welcher Architekt entwarf das Guggenheim-Museum in Bilbao?|Frank Gehry|Norman Foster|Zaha Hadid|Renzo Piano
+Welche Schicht der Atmosphäre enthält den Großteil des Ozons?|Stratosphäre|Troposphäre|Mesosphäre|Thermosphäre
+Welcher Friede beendete 1918 den Krieg zwischen Russland und den Mittelmächten?|Brest-Litowsk|Versailles|Trianon|Sèvres
+Welche Oper von Verdi spielt im alten Ägypten?|Aida|Nabucco|Otello|Rigoletto
+Welches Metall hat den höchsten Schmelzpunkt?|Wolfram|Platin|Titan|Eisen
+Wer formulierte den kategorischen Imperativ?|Immanuel Kant|Friedrich Nietzsche|Jean-Jacques Rousseau|David Hume
+Welche Zellen des Immunsystems bilden Antikörper?|Plasmazellen|T-Killerzellen|Makrophagen|Thrombozyten
+In welcher Stadt tagte 1814 und 1815 der Kongress zur Neuordnung Europas?|Wien|Paris|Berlin|London
+Welcher Mathematiker bewies 1994 Fermats letzten Satz?|Andrew Wiles|Grigori Perelman|Terence Tao|John Nash
+Welche Insel ist die größte im Mittelmeer?|Sizilien|Sardinien|Zypern|Kreta
+`.trim().split("\n").map(z => { const [f, ...a] = z.split("|"); return { f, a }; }) };

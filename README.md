@@ -5,7 +5,7 @@ Quizduell als Brettspiel für zwei Spieler, im Browser und am Handy.
 
 | Datei | Inhalt |
 | --- | --- |
-| `fragen.js` | Fragenkatalog, eine Zeile pro Frage |
+| `fragen.js` | Fragenkatalog, Schätzfragen und schwere Fragen für die Barriere, eine Zeile pro Frage |
 | `karten.js` | Felder, Karten und Ereignisse samt Preisen und Häufigkeiten |
 | `brett.js` | Spielfeld, Figuren und Kamera |
 | `spiel.js` | Spielablauf und Oberfläche |

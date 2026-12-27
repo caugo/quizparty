@@ -133,9 +133,9 @@ const Brett = (() => {
   const vulkan = (x, y, k = 1) => an(x, y, k, `${schatten(66, 13, 10)}<path d="M-62 0-44-22-40-34-30-52-20-92-10-87-2-93 8-87 19-92 28-56 37-40 41-24 60 0Q0 15-62 0Z" fill="#7b6258"/><path d="M8-87 19-92 28-56 37-40 41-24 60 0Q34 8 8 8L20-22 14-46Z" fill="#46363a"/><path d="M-30-52-20-92-15-89.5-20-56-30-24-46-6-62 0-44-22-40-34Z" fill="#967a6c"/><path d="M-34-30-28-10M-22-44-24-26M30-46 28-26M38-26 42-8M24-14 30 2" stroke="#2e2325" stroke-width="2" opacity=".5" stroke-linecap="round"/><path d="M-20-92-10-87-2-93 8-87 19-92Q0-104-20-92Z" fill="#ffb648"/>
     <path d="M-12-88-2-93 9-87Q10-68 17-52 12-46 9-55 4-62 5-42 14-24 10-8L16 7Q0 11-14 7-4-10-8-26-3-38-5-46T-14-62Z" fill="#d8431f"/><path class="b-glut" d="M-6-89-1-91 4-88Q6-72 2-60 2-42 0-34 6-20 2-6L5 7H-5Q2-12-3-28 2-42-1-56-6-74-6-89Z" fill="#ffb648"/><path d="M-26-36q4 10-2 20M22-52q-2 10 4 18" stroke="#ff8a3a" stroke-width="2" fill="none" stroke-linecap="round"/>`);
   const BAEUME = {
-    tanne: [[262, 160], [238, 198, .9], [283, 212, .85], [391, 196, .8], [487, 214, .8], [962, 96, .85], [1016, 404, .9], [850, 352, .8], [846, 470, .8], [604, 500, .8], [955, 372, .85]],
-    fichte: [[243, 168, .9], [276, 182, .95], [221, 238, .8], [416, 188, .8], [478, 184, .8], [362, 268, .85], [980, 128, .9], [1006, 436, .85], [838, 330, .75], [866, 482, .9], [769, 545, .75], [990, 352, .75]],
-    laub: [[288, 158, .8], [252, 226, .85], [440, 172, .8], [474, 246, .65], [945, 68, .75], [1022, 372, .8], [972, 400, .85], [880, 508, .7], [757, 508, .7], [560, 72, .8], [838, 142, .7], [605, 470, .7], [518, 448, .6]],
+    tanne: [[262, 160], [238, 198, .9], [283, 212, .85], [391, 196, .8], [962, 96, .85], [1016, 404, .9], [850, 352, .8], [846, 470, .8], [604, 500, .8], [955, 372, .85]],
+    fichte: [[243, 168, .9], [276, 182, .95], [221, 238, .8], [416, 188, .8], [362, 268, .85], [980, 128, .9], [1006, 436, .85], [838, 330, .75], [866, 482, .9], [769, 545, .75], [990, 352, .75]],
+    laub: [[288, 158, .8], [252, 226, .85], [440, 172, .8], [945, 68, .75], [1022, 372, .8], [972, 400, .85], [880, 508, .7], [757, 508, .7], [560, 72, .8], [838, 142, .7], [605, 470, .7], [518, 448, .6]],
     eiche: [[250, 262, .7], [462, 156, .75], [1003, 466, .8], [954, 436, .8], [936, 335, .75], [873, 140, .7], [588, 82, .7], [738, 474, .6], [336, 402, .55], [484, 498, .6]],
     herbst: [[232, 270, .7], [425, 190, .65], [966, 350, .7], [832, 452, .65], [577, 270, .55], [782, 566, .65]],
     busch: [[300, 142, .8], [352, 306, .8], [384, 226, .8], [580, 300, .8], [585, 232, .7], [846, 116, .8], [742, 350, .7], [738, 400, .8], [742, 436, .7], [850, 30, .7], [905, 32, .8], [1020, 236, .7], [866, 440, .8], [925, 440, .9], [452, 432, .8], [508, 418, .7], [250, 484, .8], [292, 478, .8], [815, 588, .7], [588, 545, .8], [972, 330, .7], [730, 150, .7], [905, 166, .6]],
@@ -268,16 +268,36 @@ const Brett = (() => {
   svg.querySelector("#zielBogen").innerHTML = `<g transform="translate(${zx - 12} ${zy})"><ellipse cx="-36" cy="11" rx="20" ry="5" fill="#10261c" opacity=".3"/><ellipse cx="50" cy="11" rx="20" ry="5" fill="#10261c" opacity=".3"/><path d="M-52 8H-32V-70H-52ZM32 8H52V-70H32Z" fill="#efe6d0"/><path d="M-39 8H-32V-70H-39ZM44 8H52V-70H44Z" fill="#b3a585"/><path d="M-52-6H-32M-52-20H-32M-52-34H-32M-52-48H-32M32-6H52M32-20H52M32-34H52M32-48H52M-44-6V8M-40-20V-6M-45-34V-20M-40-48V-34M40-6V8M44-20V-6M39-34V-20M44-48V-34" stroke="#8f8263" stroke-width="1" opacity=".7"/><path d="M-56 11H-28V4H-56ZM28 11H56V4H28ZM-55-60H-29V-66H-55ZM29-60H55V-66H29Z" fill="#cbbf9f"/><path d="M-50-60H-34V-26L-42-32-50-26ZM34-60H50V-26L42-32 34-26Z" fill="#b9252f"/><path d="M-42-60H-34V-26L-42-32ZM42-60H50V-26L42-32Z" fill="#8c1a24"/>
     <path d="M-60-70H60L54-100H-54Z" fill="#12303c"/><path d="M-60-70H60L58.5-76H-58.5Z" fill="#0b212a"/><path d="M-60-70H60V-64H-60ZM-54-100H54V-106H-54Z" fill="url(#gold)"/><circle cx="-43" cy="-85" r="3.5" fill="url(#gold)"/><circle cx="43" cy="-85" r="3.5" fill="url(#gold)"/><text y="-77" font-size="25" fill="#f8efd9" text-anchor="middle">Ziel</text><path d="M-16-108H16Q16-134 28-140L20-146 10-137 0-154-10-137-20-146-28-140Q-16-134-16-108Z" fill="url(#gold)"/><path d="M-16-113H16" stroke="#8a5c17" stroke-width="1.5"/><circle cy="-122" r="4" fill="#b9252f"/><circle cx="-10" cy="-120" r="2.5" fill="#1f5fae"/><circle cx="10" cy="-120" r="2.5" fill="#1f7a4d"/></g>`;
 
+  // Kuh: steht auf der Wiese vor der Brücke, bis sie jemand füttert, danach läuft sie dieser Figur hinterher. Füße bei (0,0).
+  const KUHBILD = `<path d="M33-38Q41-34 38-20" stroke="#f4f1ea" stroke-width="2.4" fill="none"/><path d="M36-22Q41-19 38-12 35-16 36-22Z" fill="#231f20"/><path d="M14-18V-3H20L21-18ZM27-20V-4H33L34-22Z" fill="#d9d4c8"/><path d="M14-4H20V0H13.5ZM27-5H33.5V-1H26.5Z" fill="#4b423c"/>
+    <path d="M-12-44Q2-52 18-49 34-49 36-36 37-22 30-18 16-13 2-15-12-18-14-32Z" fill="#fbf9f4"/><path d="M12-49.5Q26-51 30-45 25-40 27-32 20-24 14-31 16-40 12-49.5ZM33-42Q37-36 35.5-26 30-28 31-35ZM-12-44Q-4-49 3-48 9-42 5-34 7-24-1-22-13-24-14-32Z" fill="#262223"/><path d="M2-15Q18-12 31-18 24-13 20-13H8Z" fill="#cfc9bb"/><path d="M19-15Q24-10 28-16Z" fill="#f0a9a4"/>
+    <path d="M-12-24V-3H-4.5L-3-20ZM0-22 1-3H8L9-22Z" fill="#fbf9f4"/><path d="M-7-20-6.5-3H-4.5L-3-20ZM6-20 6.5-3H8L9-22Z" fill="#cfc9bb"/><path d="M-12.5-4H-4.5V0H-13ZM.5-4H8V0H0Z" fill="#4b423c"/>
+    <path d="M-17-58Q-29-64-33-56-29-48-17-51ZM5-58Q17-64 21-56 17-48 5-51Z" fill="#262223"/><path d="M-20-56Q-26-59-29-56-26-52-19-53ZM8-56Q14-59 17-56 14-52 7-53Z" fill="#6b4a4a"/>
+    <path d="M-18-58Q-17-69-6-69T6-58Q7-48 4-38 1-31-6-31T-16-38Q-19-48-18-58Z" fill="#262223"/><path d="M-6-69Q-1-69 1-65-1-56-3-52 0-42 4-38 1-30-6-30T-16-38Q-12-42-9-52-11-56-13-65-11-69-6-69Z" fill="#fbf9f4"/>
+    <path d="M-15-38Q-14-43-6-43T3-38Q2-30-6-30T-15-38Z" fill="#f3c3b8"/><path d="M-11-40Q-6-43-1-40 0-36-6-34.5-12-36-11-40Z" fill="#2f2628"/><path d="M-9-33Q-6-31-3-33" stroke="#7a4c48" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <circle cx="-13" cy="-53" r="2.6" fill="#fff"/><circle cx="1" cy="-53" r="2.6" fill="#fff"/><circle cx="-12.6" cy="-52.7" r="1.7" fill="#120d0d"/><circle cx=".6" cy="-52.7" r="1.7" fill="#120d0d"/><path d="M-13-31Q-6-26 1-31L0-28Q-6-24-12-28Z" fill="#b9252f"/><circle cx="-6" cy="-24" r="3.4" fill="url(#gold)" stroke="#8a5c17" stroke-width=".8"/>`;
+  const kuhBild = `<svg viewBox="-36 -73 80 76" aria-hidden="true">${KUHBILD}</svg>`, WIESE = [500, 226];
+  let kuh = -1;
+
+  // Barriere quer über den Weg zwischen Feld TOR und dem nächsten
+  svg.querySelector("#zielBogen").insertAdjacentHTML("beforebegin", (() => { const [x, y] = punkte[TOR].map((v, i) => r1((v + punkte[TOR + 1][i]) / 2)), pfosten = q => `<path d="M-9 ${q + 6}V${q - 24}H9V${q + 6}Z" fill="#cbbf9f"/><path d="M3 ${q + 6}V${q - 24}H9V${q + 6}Z" fill="#8f8263"/><path d="M-12 ${q - 24}H12L0 ${q - 36}Z" fill="#8c1a24"/><circle cy="${q - 36}" r="3" fill="url(#gold)"/>`;
+    return `<g id="tor" transform="translate(${x} ${y})">${pfosten(-26)}<g id="torGitter"><path d="M-6-32V22M0-32V24M6-32V22" stroke="#2b3a40" stroke-width="3.5"/><path d="M-9-20H9M-9-6H9M-9 8H9" stroke="#4a5a61" stroke-width="3.5"/><path d="M-8-12H8V3H-8Z" fill="url(#gold)" stroke="#8a5c17"/><path d="M-4.5-12V-16a4.5 4.5 0 0 1 9 0V-12" stroke="#8a5c17" stroke-width="2.5" fill="none"/><circle cy="-6" r="2" fill="#3f2817"/><path d="M0-6V-1" stroke="#3f2817" stroke-width="2"/></g>${pfosten(32)}</g>`; })());
+
   // Figuren und Kamera
   const pawns = svg.querySelector("#pawns");
   let orte = [0, 0], figs = [0, 1], cam = null, karte = false, fokus = 0, lauf = 0, aktiv = false;
   const ort = p => { const i = Math.min(ZIEL - 1, Math.floor(p)), t = p - i, a = punkte[i], b = punkte[i + 1]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * 26]; };
   const zeichne = () => {
     const nah = Math.abs(orte[0] - orte[1]) < 1;
-    const teile = orte.map((p, i) => { const [x, y] = ort(p); return { i, x: x + (nah ? (i ? 27 : -27) : 0), y: y + 7 }; }).sort((a, b) => a.y - b.y || a.i - b.i);
-    for (const t of teile) { const g = pawns.querySelector(`#pawn${t.i}`); if (g) { g.setAttribute("transform", `translate(${t.x} ${t.y})`); if (teile[1] === t && pawns.lastChild !== g) pawns.append(g); } }
+    const teile = orte.map((p, i) => { const [x, y] = ort(p); return { id: "pawn" + i, x: x + (nah ? (i ? 27 : -27) : 0), y: y + 7 }; });
+    if (kuh < 0) teile.push({ id: "kuh", x: WIESE[0], y: WIESE[1] });
+    else { const p = orte[kuh], [x, y] = ort(Math.max(0, p - 1.4)); teile.push({ id: "kuh", x: p < 1.4 ? x + (kuh ? 1 : -1) * 70 : x, y: y + 4 }); }
+    teile.sort((a, b) => a.y - b.y || (a.id > b.id ? 1 : -1));
+    teile.forEach((t, n) => { const g = pawns.querySelector("#" + t.id); if (!g) return; g.setAttribute("transform", `translate(${r1(t.x)} ${r1(t.y)})`); if (pawns.children[n] !== g) pawns.insertBefore(g, pawns.children[n] ?? null); });
   };
-  const setFiguren = f => { figs = f; pawns.innerHTML = f.map((n, i) => `<g id="pawn${i}"><ellipse cx="8" cy="3" rx="32" ry="11" fill="#1c1408" opacity=".4"/><ellipse rx="29" ry="10" fill="${FARBEN[i]}" stroke="#e3b75a" stroke-width="3"/><g transform="translate(0 2)scale(.92)">${figur(n, i)}</g></g>`).join(""); zeichne(); };
+  const setTor = offen => { svg.querySelector("#torGitter").style.display = offen ? "none" : ""; };
+  const setKuh = w => { kuh = w; pawns.querySelector("#hunger").style.display = w < 0 ? "" : "none"; zeichne(); };
+  const setFiguren = f => { figs = f; pawns.innerHTML = f.map((n, i) => `<g id="pawn${i}"><ellipse cx="8" cy="3" rx="32" ry="11" fill="#1c1408" opacity=".4"/><ellipse rx="29" ry="10" fill="${FARBEN[i]}" stroke="#e3b75a" stroke-width="3"/><g transform="translate(0 2)scale(.92)">${figur(n, i)}</g></g>`).join("") + `<g id="kuh"><ellipse cx="10" cy="0" rx="30" ry="7" fill="#1c1408" opacity=".35"/>${KUHBILD}<g id="hunger"><path d="M-4-80 2-88H-8Q-20-88-20-100T-8-112H12Q24-112 24-100T12-88H8Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-10 -112)" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${MAIS.bild}"/></g></g></g>`; setKuh(kuh); };
   const hochkant = () => svg.clientWidth / Math.max(1, svg.clientHeight) < 1.25;
   const ziel = () => {
     const w = svg.clientWidth || 1, h = svg.clientHeight || 1, a = w / h;
@@ -312,7 +332,7 @@ const Brett = (() => {
   });
   setFiguren(figs); setCam(ziel());
   return {
-    FIGUREN, portrait, setFiguren, laufe, hochkant,
+    FIGUREN, portrait, kuhBild, setKuh, setTor, setFiguren, laufe, hochkant,
     setOrte(o) { gang++; orte = [...o]; zeichne(); },
     // Kleiner Text, der über einer Figur aufsteigt, z. B. "+3"
     ruf(i, text, farbe) {
