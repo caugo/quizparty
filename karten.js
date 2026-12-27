@@ -23,7 +23,6 @@ const KARTEN = [
   { name: "Klebefalle", preis: 6, farbe: "#be185d", text: "Der nächste Wurf deines Gegners zählt nur halb.", bild: "M4 18q-1-5 4-5 0-6 5-6 6 0 5 6 4 1 2 5zM9 18v3M15 18v2", tu: (i, g) => { g.bremse = true; } },
   { name: "Kartenklau", preis: 8, farbe: "#0f766e", text: "Du klaust deinem Mitspieler eine zufällige Karte.", bild: "M3 8h9v12H3zM12 6l7 2-3 11-4-1M14 2h7v5M21 2l-6 6", geht: (i, g) => g.karten.length > 0, sonst: "Dein Mitspieler hat gerade keine Karte.", tu: (i, g) => { i.karten.push(...g.karten.splice(Math.floor(Math.random() * g.karten.length), 1)); } },
   { name: "Rempler", preis: 4, farbe: "#b45309", text: "Triffst oder überholst du deinen Gegner bei deinem nächsten Wurf, fliegt er 2 Felder zurück.", bild: "M3 12h9M8 8l4 4-4 4M16 5l1 3 3-1-1 3 3 2-3 2 1 3-3-1-1 3-1-3", geht: (i, g) => i.pos < g.pos, sonst: "Dafür musst du hinter deinem Gegner sein.", tu: (i, g, b) => { b.rempler = true; } },
-  { name: "Zwang", preis: 6, farbe: "#991b1b", text: "Dein Gegner muss eine Frage aus deiner Wunschkategorie beantworten. Liegt er falsch, zahlt er dir bis zu 10 Münzen.", bild: "M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3", zwang: true, geht: (i, g) => g.muenzen > 0, sonst: "Dein Gegner hat keine Münzen, bei ihm ist nichts zu holen.", tu() {} },
 ];
 
 // Ereigniskarten auf grünen Feldern. Wer die Duellfrage zuerst richtig beantwortet, gewinnt. gew = Häufigkeit im Stapel.

@@ -41,17 +41,16 @@ let db = null, dbStand = "laden", gesehen = lies(localStorage, "qp-fragen2") || 
 
 const kategorie = k => k === KATEGORIEN.length ? BARRIERE : KATEGORIEN[k];
 const angebot = () => mische(KATEGORIEN.map((_, i) => i)).slice(0, 3);
-const neuesSpiel = (spieler, dran, seq = 0) => ({ seq: seq + 1, n: Math.random(), phase: "wahl", dran, kat: angebot(), weg: [], buff: {}, genutzt: false, seit: 0, kuh: -1, schaetz: null, zwischen: false, zwang: false, einsatz: [0, 0], sp: spieler.map(p => ({ name: p.name, fig: p.fig, pos: 0, ok: 0, alle: 0, muenzen: STARTMUENZEN, karten: [], bremse: false, mais: false })) });
+const neuesSpiel = (spieler, dran, seq = 0) => ({ seq: seq + 1, n: Math.random(), phase: "wahl", dran, kat: angebot(), weg: [], buff: {}, genutzt: false, seit: 0, kuh: -1, schaetz: null, zwischen: false, einsatz: [0, 0], sp: spieler.map(p => ({ name: p.name, fig: p.fig, pos: 0, ok: 0, alle: 0, muenzen: STARTMUENZEN, karten: [], bremse: false, mais: false })) });
 // Wer gerade handeln muss: beim Würfeln, im Laden und bei der Kuh kann das nach einem Duell auch der andere Spieler sein
-const antworter = z => z.zwang ? 1 - z.dran : z.dran;   // Karte Zwang: der Gegner muss antworten
-const akteur = z => ["frage", "ergebnis"].includes(z.phase) ? antworter(z) : z.phase === "einsatz" ? (z.einsatz[z.dran] ? 1 - z.dran : z.dran) : ["wuerfeln", "laden", "kuh", "gefuettert"].includes(z.phase) ? z.lauf.wer : z.dran;
+const akteur = z => z.phase === "einsatz" ? (z.einsatz[z.dran] ? 1 - z.dran : z.dran) : ["wuerfeln", "laden", "kuh", "gefuettert"].includes(z.phase) ? z.lauf.wer : z.dran;
 const steuere = z => sitz.modus !== "online" || akteur(z) === sitz.ich;
 const binIch = z => sitz.modus === "lokal" || (sitz.modus === "bot" ? akteur(z) === 0 : akteur(z) === sitz.ich);
 
 // Daten anderer Spieler nur in erwarteter Form übernehmen
 const pruefe = z => {
   try {
-    if (z?.sp) { z.seit ??= 0; z.kuh ??= -1; z.schaetz ??= null; z.zwang ??= false; z.einsatz ??= [0, 0]; z.sp.forEach(p => p.mais ??= false); }   // Partien aus älteren Versionen
+    if (z?.sp) { z.seit ??= 0; z.kuh ??= -1; z.schaetz ??= null; z.einsatz ??= [0, 0]; z.sp.forEach(p => p.mais ??= false); }   // Partien aus älteren Versionen
     const ganz = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
     if (!z || !ganz(z.seq, 1e9) || !["wahl", "frage", "ergebnis", "wuerfeln", "wurf", "lauf", "feld", "laden", "kuh", "gefuettert", "einsatz", "karte", "duell", "duellende", "aktion", "ende"].includes(z.phase) || !ganz(z.dran, 1) || z.sp?.length !== 2) return null;
     if (!z.sp.every(p => typeof p.name === "string" && ganz(p.fig, Brett.FIGUREN.length - 1) && ganz(p.pos, ZIEL) && ganz(p.ok, 999) && ganz(p.alle, 999) && ganz(p.muenzen, 9999) && Array.isArray(p.karten) && p.karten.length <= MAXKARTEN && p.karten.every(k => ganz(k, KARTEN.length - 1)))) return null;
@@ -128,7 +127,7 @@ const antworte = tipp => {   // tipp: Index der Originalantwort, 0 ist richtig, 
   if (s.phase !== "frage") return;
   clearTimeout(schluss);
   if (tipp > 0 && s.buff.chance) return setze({ phase: "frage", zu: [...s.zu, tipp], buff: { ...s.buff, chance: false }, zweite: true });
-  const sp = structuredClone(s.sp), p = sp[antworter(s)];
+  const sp = structuredClone(s.sp), p = sp[s.dran];
   p.alle++; if (tipp === 0) p.ok++;
   setze({ phase: "ergebnis", tipp, sp, buff: tipp === 0 ? s.buff : {}, zweite: false });
 };
@@ -194,11 +193,6 @@ const setzeEin = n => {
   piep(880, 1175);
   einsatz.every(Boolean) ? setze({ phase: "karte", ev: MUENZDUELL, einsatz, schaetz: null }) : setze({ einsatz });
 };
-const nachZwang = () => {   // Der Gegner hat die erzwungene Frage beantwortet, jetzt geht der eigene Zug weiter
-  const sp = structuredClone(s.sp);
-  if (s.tipp !== 0) klau(sp[1 - s.dran], sp[s.dran], 10);
-  setze({ phase: "wahl", zwang: false, kat: angebot(), sp });
-};
 const durchsTor = () => {
   const sp = structuredClone(s.sp), alt = sp.map(p => p.pos);
   sp[s.dran].pos = ZIEL;
@@ -225,14 +219,14 @@ const benutze = platz => {
   const sp = structuredClone(s.sp), alt = sp.map(p => p.pos), buff = { ...s.buff }, [k] = sp[s.dran].karten.splice(platz, 1);
   if (k === undefined) return;
   KARTEN[k].tu(sp[s.dran], sp[1 - s.dran], buff);
-  setze({ phase: "aktion", karte: k, lauf: KARTEN[k].lauf ? schritt(sp, s.dran, KARTEN[k].lauf, "karte") : null, zwang: !!KARTEN[k].zwang, sp, alt, buff, genutzt: true });
+  setze({ phase: "aktion", karte: k, lauf: KARTEN[k].lauf ? schritt(sp, s.dran, KARTEN[k].lauf, "karte") : null, sp, alt, buff, genutzt: true });
 };
 const weiter = (sp = s.sp) => {
   const w = sp.findIndex(p => p.pos >= ZIEL);
   if (w >= 0) setze({ phase: "ende", sieger: w, sp });
   // Die Schätzrunde kommt zwischen zwei Zügen, danach ist der nächste Spieler ganz normal dran
-  else if (!s.zwischen && schaetzDran()) setze({ phase: "karte", ev: SCHAETZRUNDE, dran: 1 - s.dran, zwischen: true, zwang: false, buff: {}, genutzt: false, sp, ...zieheSchaetz() });
-  else setze({ phase: "wahl", dran: s.zwischen ? s.dran : 1 - s.dran, zwischen: false, zwang: false, schaetz: null, kat: angebot(), buff: {}, genutzt: false, sp });
+  else if (!s.zwischen && schaetzDran()) setze({ phase: "karte", ev: SCHAETZRUNDE, dran: 1 - s.dran, zwischen: true, buff: {}, genutzt: false, sp, ...zieheSchaetz() });
+  else setze({ phase: "wahl", dran: s.zwischen ? s.dran : 1 - s.dran, zwischen: false, schaetz: null, kat: angebot(), buff: {}, genutzt: false, sp });
 };
 
 // ---------- Duell auf grünen Feldern: beide antworten gleichzeitig ----------
@@ -364,7 +358,7 @@ const schaetzHtml = z => {
 };
 const frageHtml = z => {
   const k = kategorie(z.f[0]), q = k.fragen[z.f[1]], fertig = z.phase !== "frage";
-  return `<div class="qhead" style="--c:${FARBEN[antworter(z)]};--k:${k.farbe}"><span class="tag">${esc(k.name)}</span><span class="who">${z.phase === "duellende" ? EREIGNISSE[z.ev].name : z.zweite ? "Zweite Chance!" : z.zwang ? `${esc(z.sp[antworter(z)].name)} muss antworten` : `${genitiv(z)} antwortet`}</span></div>
+  return `<div class="qhead" style="--c:${FARBEN[z.dran]};--k:${k.farbe}"><span class="tag">${esc(k.name)}</span><span class="who">${z.phase === "duellende" ? EREIGNISSE[z.ev].name : z.zweite ? "Zweite Chance!" : `${genitiv(z)} antwortet`}</span></div>
   <h2 id="frageText">${esc(q.f)}</h2>
   ${fertig ? `<p class="big res" style="color:var(--${(z.phase === "duellende" ? z.sieger >= 0 : z.tipp === 0) ? "ok" : "bad"})">${z.phase === "duellende" ? (z.sieger < 0 ? "Niemand hatte recht" : `${esc(z.sp[z.sieger].name)} ${esc(z.info.slice(0, 90))}`) : z.tipp === 0 ? "Richtig! Du darfst würfeln" : z.tipp < 0 ? "Zeit abgelaufen" : "Leider falsch"}</p>`
     : `<div class="time" aria-hidden="true"><i id="balken"></i></div>`}
@@ -384,9 +378,9 @@ const zeige = async (z, g) => {
   Brett.setOrte(alt); Brett.setKuh(z.kuh); Brett.setTor(z.lauf?.art === "tor" || z.phase === "ende");
   hud(z, alt);
   if (z.phase === "wahl") {
-    const amTor = z.sp[z.dran].pos >= TOR && !z.zwang;
+    const amTor = z.sp[z.dran].pos >= TOR;
     modal(""); Brett.setFokus(z.dran);
-    $("dock").innerHTML = `<p class="big">${sitz.modus === "lokal" || !ich ? amTor ? `${name} steht vor der Barriere. Richtig heißt Sieg!` : z.zwang ? `Welche Frage muss ${esc(z.sp[1 - z.dran].name)} beantworten?` : `${name} wählt eine Kategorie` : amTor ? "Du stehst vor der Barriere. Richtig heißt Sieg!" : z.zwang ? `Welche Frage muss ${esc(z.sp[1 - z.dran].name)} beantworten?` : "Wähle deine Kategorie"}</p><div class="cats ${amTor ? "eins" : ""}">${amTor ? `<button type="button" class="cat" data-k="${KATEGORIEN.length}" style="--k:${BARRIERE.farbe}" ${ich ? "" : "disabled"}>${bild(KARTEN.find(k => k.zwang).bild)}<span>Schwere Frage beantworten</span></button>` : z.kat.map(k => `<button type="button" class="cat" data-k="${k}" style="--k:${KATEGORIEN[k].farbe}" ${ich ? "" : "disabled"}>${icon(KATEGORIEN[k])}<span>${esc(KATEGORIEN[k].name)}</span></button>`).join("")}</div>${z.sp[z.dran].karten.length && !z.genutzt ? `<div class="hand"><span>Karte vorher einsetzen:</span>${z.sp[z.dran].karten.map((k, i) => `<button type="button" data-h="${i}" style="--k:${KARTEN[k].farbe}" ${ich ? "" : "disabled"}>${bild(KARTEN[k].bild)}${KARTEN[k].name}</button>`).join("")}</div>` : ""}`;
+    $("dock").innerHTML = `<p class="big">${sitz.modus === "lokal" || !ich ? amTor ? `${name} steht vor der Barriere. Richtig heißt Sieg!` : `${name} wählt eine Kategorie` : amTor ? "Du stehst vor der Barriere. Richtig heißt Sieg!" : "Wähle deine Kategorie"}</p><div class="cats ${amTor ? "eins" : ""}">${amTor ? `<button type="button" class="cat" data-k="${KATEGORIEN.length}" style="--k:${BARRIERE.farbe}" ${ich ? "" : "disabled"}>${bild("M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3")}<span>Schwere Frage beantworten</span></button>` : z.kat.map(k => `<button type="button" class="cat" data-k="${k}" style="--k:${KATEGORIEN[k].farbe}" ${ich ? "" : "disabled"}>${icon(KATEGORIEN[k])}<span>${esc(KATEGORIEN[k].name)}</span></button>`).join("")}</div>${z.sp[z.dran].karten.length && !z.genutzt ? `<div class="hand"><span>Karte vorher einsetzen:</span>${z.sp[z.dran].karten.map((k, i) => `<button type="button" data-h="${i}" style="--k:${KARTEN[k].farbe}" ${ich ? "" : "disabled"}>${bild(KARTEN[k].bild)}${KARTEN[k].name}</button>`).join("")}</div>` : ""}`;
     $("dock").querySelectorAll("[data-h]").forEach(b => b.onclick = () => {
       if (!ich || s !== z) return;
       const k = KARTEN[z.sp[z.dran].karten[+b.dataset.h]], geht = nutzbar(z, +b.dataset.h);
@@ -397,7 +391,7 @@ const zeige = async (z, g) => {
     const karten = z.sp[z.dran].karten.map((_, i) => i).filter(i => nutzbar(z, i));
     if (bot) spaeter(() => karten.length && !z.genutzt && Math.random() < .7 ? benutze(karten[0]) : waehle(amTor ? KATEGORIEN.length : z.kat[zufall(3)]), 1500);
   } else if (z.phase === "frage") {
-    $("dock").innerHTML = `<p class="big">${z.zwang ? `Liegt ${name} falsch, kostet das bis zu 10 Münzen` : z.f[0] === KATEGORIEN.length ? "Richtig öffnet die Barriere zum Ziel" : z.buff.rempler ? "Richtig heißt würfeln und den Gegner rempeln" : z.buff.doppel ? "Bei richtiger Antwort zählt dein Wurf doppelt" : "Richtige Antwort heißt würfeln"}</p>`;
+    $("dock").innerHTML = `<p class="big">${z.f[0] === KATEGORIEN.length ? "Richtig öffnet die Barriere zum Ziel" : z.buff.rempler ? "Richtig heißt würfeln und den Gegner rempeln" : z.buff.doppel ? "Bei richtiger Antwort zählt dein Wurf doppelt" : "Richtige Antwort heißt würfeln"}</p>`;
     const m = modal(frageHtml(z));
     $("balken").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: ZEIT * 1000, fill: "forwards" });
     m.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ich && s === z && antworte(+b.dataset.a));
@@ -405,10 +399,10 @@ const zeige = async (z, g) => {
     else if (steuere(z)) spaeter(() => antworte(-1), ZEIT * 1000);
   } else if (z.phase === "ergebnis") {
     modal(frageHtml(z)); z.tipp === 0 ? piep(523, 659, 784) : piep(300, 220);
-    $("dock").innerHTML = `<p class="big">${z.zwang ? (z.tipp === 0 ? `${name} zahlt nichts` : `${name} zahlt ${Math.min(10, z.sp[antworter(z)].muenzen)} Münzen`) : z.f[0] === KATEGORIEN.length ? (z.tipp === 0 ? "Die Barriere öffnet sich!" : "Die Barriere bleibt zu") : z.tipp === 0 ? `${name} darf würfeln` : `${name} bleibt stehen`}</p>`;
+    $("dock").innerHTML = `<p class="big">${z.f[0] === KATEGORIEN.length ? (z.tipp === 0 ? "Die Barriere öffnet sich!" : "Die Barriere bleibt zu") : z.tipp === 0 ? `${name} darf würfeln` : `${name} bleibt stehen`}</p>`;
     await pause(z.tipp === 0 ? 1400 : 2800); if (g !== gen) return;
     modal("");
-    if (steuere(z) && s === z) z.zwang ? nachZwang() : z.tipp === 0 && z.f[0] === KATEGORIEN.length ? durchsTor() : z.tipp === 0 ? setze({ phase: "wuerfeln", lauf: { wer: z.dran, art: "frage", rest: 0, halt: false } }) : weiter();
+    if (steuere(z) && s === z) z.tipp === 0 && z.f[0] === KATEGORIEN.length ? durchsTor() : z.tipp === 0 ? setze({ phase: "wuerfeln", lauf: { wer: z.dran, art: "frage", rest: 0, halt: false } }) : weiter();
   } else if (z.phase === "wuerfeln") {
     const e = z.lauf.art === "duell" && EREIGNISSE[z.ev];
     Brett.setFokus(z.lauf.wer);
