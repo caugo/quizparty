@@ -158,7 +158,11 @@ const nachLauf = () => {
   const p = s.sp[s.lauf.wer], mais = p.pos === MAISLADEN && s.kuh < 0 && !p.mais;
   if (p.pos >= ZIEL || !s.lauf.halt) angekommen();
   else if (p.pos === KUH && s.kuh < 0) setze({ phase: "kuh" });
-  else setze({ phase: "laden", mais, ware: mische(KARTEN.map((_, i) => i)).slice(0, mais ? 2 : 3) });
+  else {
+    const alle = KARTEN.map((_, i) => i), ware = mische(alle.filter(i => !KARTEN[i].selten)).slice(0, mais ? 2 : 3);
+    if (Math.random() < KAESECHANCE) ware[zufall(ware.length)] = alle.find(i => KARTEN[i].selten);
+    setze({ phase: "laden", mais, ware });
+  }
 };
 const fuettere = ja => {
   if (s.phase !== "kuh") return;
@@ -192,6 +196,10 @@ const setzeEin = n => {
   einsatz[wer] = Math.max(1, Math.min(MAXEINSATZ, s.sp[wer].muenzen, n));
   piep(880, 1175);
   einsatz.every(Boolean) ? setze({ phase: "karte", ev: MUENZDUELL, einsatz, schaetz: null }) : setze({ einsatz });
+};
+const kaeseLauf = () => {   // Handkäse: feste Schritte statt eines Wurfs
+  const sp = structuredClone(s.sp), alt = sp.map(p => p.pos);
+  setze({ phase: "lauf", alt, sp, lauf: schritt(sp, s.dran, KAESE, "frage"), buff: {} });
 };
 const durchsTor = () => {
   const sp = structuredClone(s.sp), alt = sp.map(p => p.pos);
@@ -344,7 +352,7 @@ const hud = (z, alt) => {
   $("hud").innerHTML = z.sp.map((p, i) => { const rest = ZIEL - (alt ? alt[i] : p.pos); return `<div class="pl ${akteur(z) === i && z.phase !== "ende" ? "on" : ""} ${Netz && sitz?.modus === "online" && !fern[i] ? "fern" : ""}" style="--c:${FARBEN[i]}">${Brett.portrait(p.fig, i)}<div><b>${esc(p.name)}</b><span>${MUENZE}<strong>${p.muenzen}</strong> ${rest ? `noch ${rest}<span class="lang"> Felder</span>` : "im Ziel"}</span>${Netz && sitz?.modus === "online" && !fern[i] ? `<span class="weg">offline</span>` : ""}${p.karten.length || p.bremse || p.mais || z.kuh === i ? `<div class="minis">${z.kuh === i ? `<i class="kuh" title="Die Kuh folgt ${esc(p.name)}">${Brett.kuhBild}</i>` : ""}${p.mais ? `<i style="--k:${MAIS.farbe}" title="${MAIS.name}">${bild(MAIS.bild)}</i>` : ""}${p.karten.map(k => `<i style="--k:${KARTEN[k].farbe}" title="${KARTEN[k].name}">${bild(KARTEN[k].bild)}</i>`).join("")}${p.bremse ? "<em>klebt fest</em>" : ""}</div>` : ""}</div></div>`; }).join("");
 };
 const wuerfelBild = n => { const p = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n]; return `<svg viewBox="0 0 100 100" role="img" aria-label="Würfel zeigt ${n}"><defs><linearGradient id="wf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9caa4"/></linearGradient></defs><rect x="5" y="8" width="90" height="90" rx="20" fill="#7d6a42"/><rect x="5" y="3" width="90" height="90" rx="20" fill="url(#wf)"/>${p.map(i => `<circle cx="${26 + (i % 3) * 24}" cy="${24 + Math.floor(i / 3) * 24}" r="8.5" fill="${n === 1 ? "#b9252f" : "#12303c"}"/>`).join("")}</svg>`; };
-const karteHtml = (k, extra = "") => `<div class="karte" style="--k:${k.farbe || "#1f5a43"}">${bild(k.bild)}<b>${k.name}</b><p>${k.text}</p>${extra}</div>`;
+const karteHtml = (k, extra = "") => `<div class="karte ${k.selten ? "selten" : ""}" style="--k:${k.farbe || "#1f5a43"}">${k.kunst || bild(k.bild)}<b>${k.name}</b><p>${k.text}</p>${extra}</div>`;
 const modal = (html, klasse = "") => { const m = $("modal"); m.classList.remove("voll"); m.hidden = !html; m.innerHTML = html ? `<div class="card ${klasse}" role="dialog" aria-modal="true">${html}</div>` : ""; return m; };
 const genitiv = z => esc(z.sp[z.dran].name);
 
@@ -360,7 +368,7 @@ const frageHtml = z => {
   const k = kategorie(z.f[0]), q = k.fragen[z.f[1]], fertig = z.phase !== "frage";
   return `<div class="qhead" style="--c:${FARBEN[z.dran]};--k:${k.farbe}"><span class="tag">${esc(k.name)}</span><span class="who">${z.phase === "duellende" ? EREIGNISSE[z.ev].name : z.zweite ? "Zweite Chance!" : `${genitiv(z)} antwortet`}</span></div>
   <h2 id="frageText">${esc(q.f)}</h2>
-  ${fertig ? `<p class="big res" style="color:var(--${(z.phase === "duellende" ? z.sieger >= 0 : z.tipp === 0) ? "ok" : "bad"})">${z.phase === "duellende" ? (z.sieger < 0 ? "Niemand hatte recht" : `${esc(z.sp[z.sieger].name)} ${esc(z.info.slice(0, 90))}`) : z.tipp === 0 ? "Richtig! Du darfst würfeln" : z.tipp < 0 ? "Zeit abgelaufen" : "Leider falsch"}</p>`
+  ${fertig ? `<p class="big res" style="color:var(--${(z.phase === "duellende" ? z.sieger >= 0 : z.tipp === 0) ? "ok" : "bad"})">${z.phase === "duellende" ? (z.sieger < 0 ? "Niemand hatte recht" : `${esc(z.sp[z.sieger].name)} ${esc(z.info.slice(0, 90))}`) : z.tipp === 0 ? (z.f[0] === KATEGORIEN.length ? "Richtig! Der Weg ins Ziel ist frei" : z.buff.kaese ? `Richtig! ${KAESE} Felder vor` : "Richtig! Du darfst würfeln") : z.tipp < 0 ? "Zeit abgelaufen" : "Leider falsch"}</p>`
     : `<div class="time" aria-hidden="true"><i id="balken"></i></div>`}
   <div class="ans">${z.ord.map(i => `<button type="button" data-a="${i}" class="${fertig ? (i === 0 ? "ok" : z.phase === "ergebnis" && i === z.tipp ? "no" : "") : ""}" ${fertig || !binIch(z) || z.zu.includes(i) ? "disabled" : ""} ${!fertig && z.zu.includes(i) ? `style="visibility:hidden"` : ""}>${esc(q.a[i])}</button>`).join("")}</div>`;
 };
@@ -391,7 +399,7 @@ const zeige = async (z, g) => {
     const karten = z.sp[z.dran].karten.map((_, i) => i).filter(i => nutzbar(z, i));
     if (bot) spaeter(() => karten.length && !z.genutzt && Math.random() < .7 ? benutze(karten[0]) : waehle(amTor ? KATEGORIEN.length : z.kat[zufall(3)]), 1500);
   } else if (z.phase === "frage") {
-    $("dock").innerHTML = `<p class="big">${z.f[0] === KATEGORIEN.length ? "Richtig öffnet die Barriere zum Ziel" : z.buff.rempler ? "Richtig heißt würfeln und den Gegner rempeln" : z.buff.doppel ? "Bei richtiger Antwort zählt dein Wurf doppelt" : "Richtige Antwort heißt würfeln"}</p>`;
+    $("dock").innerHTML = `<p class="big">${z.f[0] === KATEGORIEN.length ? "Richtig öffnet die Barriere zum Ziel" : z.buff.kaese ? `Richtig heißt ${KAESE} Felder vor` : z.buff.rempler ? "Richtig heißt würfeln und den Gegner rempeln" : z.buff.doppel ? "Bei richtiger Antwort zählt dein Wurf doppelt" : "Richtige Antwort heißt würfeln"}</p>`;
     const m = modal(frageHtml(z));
     $("balken").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: ZEIT * 1000, fill: "forwards" });
     m.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ich && s === z && antworte(+b.dataset.a));
@@ -399,10 +407,10 @@ const zeige = async (z, g) => {
     else if (steuere(z)) spaeter(() => antworte(-1), ZEIT * 1000);
   } else if (z.phase === "ergebnis") {
     modal(frageHtml(z)); z.tipp === 0 ? piep(523, 659, 784) : piep(300, 220);
-    $("dock").innerHTML = `<p class="big">${z.f[0] === KATEGORIEN.length ? (z.tipp === 0 ? "Die Barriere öffnet sich!" : "Die Barriere bleibt zu") : z.tipp === 0 ? `${name} darf würfeln` : `${name} bleibt stehen`}</p>`;
+    $("dock").innerHTML = `<p class="big">${z.f[0] === KATEGORIEN.length ? (z.tipp === 0 ? "Die Barriere öffnet sich!" : "Die Barriere bleibt zu") : z.tipp === 0 && z.buff.kaese ? `Der Handkäse wirkt: ${name} läuft ${KAESE} Felder vor` : z.tipp === 0 ? `${name} darf würfeln` : `${name} bleibt stehen`}</p>`;
     await pause(z.tipp === 0 ? 1400 : 2800); if (g !== gen) return;
     modal("");
-    if (steuere(z) && s === z) z.tipp === 0 && z.f[0] === KATEGORIEN.length ? durchsTor() : z.tipp === 0 ? setze({ phase: "wuerfeln", lauf: { wer: z.dran, art: "frage", rest: 0, halt: false } }) : weiter();
+    if (steuere(z) && s === z) z.tipp === 0 && z.f[0] === KATEGORIEN.length ? durchsTor() : z.tipp === 0 && z.buff.kaese ? kaeseLauf() : z.tipp === 0 ? setze({ phase: "wuerfeln", lauf: { wer: z.dran, art: "frage", rest: 0, halt: false } }) : weiter();
   } else if (z.phase === "wuerfeln") {
     const e = z.lauf.art === "duell" && EREIGNISSE[z.ev];
     Brett.setFokus(z.lauf.wer);
@@ -554,6 +562,7 @@ const regeln = () => `<details id="regeln"><summary>Spielregeln und Felder</summ
       <li><i style="background:#1f7a4d">!</i>Grün: Ereigniskarte. Beide bekommen dieselbe Frage, die schnellste richtige Antwort gewinnt.</li>
       <li><i style="background:#7d3f98">L</i>Läden am Wegrand: Läufst du vorbei, kannst du mit deinen Münzen eine Karte kaufen und sie später einsetzen.</li>
       <li>Schätzfragen: Jede ${SCHAETZ_ALLE}. Frage schätzen beide eine Zahl. Wer näher dran ist, gewinnt. Bei Gleichstand zählt die schnellere Antwort.</li>
+      <li>Heiliger Hessischer Handkäse: liegt selten im Laden und bringt dich bei einer richtigen Antwort ${KAESE} Felder vor.</li>
       <li>Kuh: Der zweite Laden verkauft einen Maiskolben für ${MAIS.preis} Münzen. Wer damit zuerst die Kuh vor der Brücke füttert, dem folgt sie. Sie gibt bei jedem Wurf mit 50 % Chance +${KUHPLUS}.</li>
       <li>Münzduell: Landest du nach deinem Wurf auf dem Feld deines Gegners, setzt jeder 1 bis ${MAXEINSATZ} Münzen. Die schnellste richtige Antwort bekommt den Einsatz des anderen. Hat einer keine Münzen, fällt das Duell aus.</li>
       <li>Barriere: Kurz vor dem Ziel bleibt jeder stehen. Ab dem nächsten Zug bekommst du dort eine schwere Frage. Richtig heißt Sieg, falsch heißt warten bis zum nächsten Zug.</li>
