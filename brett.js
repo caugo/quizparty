@@ -246,7 +246,7 @@ const Brett = (() => {
   <path d="${wegD}" fill="none" stroke="#7f6d50" stroke-width="43.5" stroke-linecap="round"/><path id="weg" d="${wegD}" fill="none" stroke="#e6d8ba" stroke-width="41" stroke-linecap="round" stroke-linejoin="round"/><path d="${hell}" fill="#f4ead2"/><path d="${dunkel}" fill="#d6c5a1"/><path d="${fugen}" fill="none" stroke="#b7a47e" stroke-width="1" opacity=".75"/>
   ${bruecken}<g id="felder"></g><g id="deko">${DEKO}</g><g id="laeden"></g>
   <g id="himmel">${wolken.map(([x, y, k], i) => `<g class="b-zug" style="animation-delay:-${i * 9}s" opacity=".9">${wolke(x, y, k).svg}</g>`).join("")}${[[640, 20, .8], [610, 2, .6], [1075, 40, .7], [120, 190, .7], [1310, 130, .7], [690, 590, .6], [500, 660, .8], [530, 676, .6], [1090, 622, .6], [500, -160], [1000, 780]].map(p => moewe(...p).svg).join("")}</g>
-  <g id="zielBogen"></g><g id="pawns"></g>`;
+  <g id="zielBogen"></g><g id="schilder"></g><g id="pawns"></g>`;
 
   const weg = svg.querySelector("#weg"), len = weg.getTotalLength();
   const punkte = Array.from({ length: ZIEL + 1 }, (_, i) => { const p = weg.getPointAtLength(len * i / ZIEL); return [p.x, p.y]; });
@@ -328,7 +328,10 @@ const Brett = (() => {
     teile.forEach((t, n) => { const g = pawns.querySelector("#" + t.id); if (!g) return; g.setAttribute("transform", `translate(${r1(t.x)} ${r1(t.y)})`); if (pawns.children[n] !== g) pawns.insertBefore(g, pawns.children[n] ?? null); });
   };
   const setTor = offen => { svg.querySelector("#torGitter").style.display = offen ? "none" : ""; };
-  const setTiere = t => { tiere = t; TIERE.forEach((_, n) => { const g = pawns.querySelector("#tier" + n); g.style.display = t[n] ? "" : "none"; g.querySelector(".hunger").style.display = t[n]?.wer < 0 ? "" : "none"; }); zeichne(); };
+  // Schild mit dem Futter über dem Laden, solange der Begleiter noch hungrig ist
+  const schilder = () => { svg.querySelector("#schilder").innerHTML = tiere.map((t, n) => { if (t.wer >= 0) return ""; const l = LAEDEN.findIndex(x => x[0] === t.laden), [x, y] = staende[l], neben = tiere.some((v, m) => m !== n && v.wer < 0 && v.laden === t.laden) ? (n ? 21 : -21) : 0;
+    return `<g transform="translate(${r1(x + neben)} ${r1(y - 92)})"><path d="M-5 14 0 22 5 14H10Q19 14 19 5V-11Q19-20 10-20H-10Q-19-20-19-11V5Q-19 14-10 14Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-12 -15)" fill="none" stroke="${BEGLEITER[n].futter.farbe}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${BEGLEITER[n].futter.bild}"/></g></g>`; }).join(""); };
+  const setTiere = t => { tiere = t; TIERE.forEach((_, n) => { const g = pawns.querySelector("#tier" + n); g.style.display = t[n] ? "" : "none"; g.querySelector(".hunger").style.display = t[n]?.wer < 0 ? "" : "none"; }); schilder(); zeichne(); };
   const setFiguren = f => { figs = f; pawns.innerHTML = f.map((n, i) => `<g id="pawn${i}"><ellipse cx="8" cy="3" rx="32" ry="11" fill="#1c1408" opacity=".4"/><ellipse rx="29" ry="10" fill="${FARBEN[i]}" stroke="#e3b75a" stroke-width="3"/><g transform="translate(0 2)scale(.92)">${figur(n, i)}</g></g>`).join("") + TIERE.map((t, n) => `<g id="tier${n}"><ellipse cx="6" cy="0" rx="32" ry="7" fill="#1c1408" opacity=".35"/>${t.svg}<g class="hunger" transform="translate(0 ${n ? 16 : 0})"><path d="M-4-80 2-88H-8Q-20-88-20-100T-8-112H12Q24-112 24-100T12-88H8Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-10 -112)" fill="none" stroke="${BEGLEITER[n].futter.farbe}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${BEGLEITER[n].futter.bild}"/></g></g></g>`).join(""); setTiere(tiere); };
   const hochkant = () => svg.clientWidth / Math.max(1, svg.clientHeight) < 1.25;
   const ziel = () => {

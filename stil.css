@@ -134,6 +134,16 @@ input{display:block;width:100%;height:44px;border:1px solid #5d8593;border-radiu
 .wahr{font:800 40px/1.1 Outfit,"Segoe UI",sans-serif;color:var(--gold);text-align:center}.tipps{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tipps div{display:grid;gap:3px;justify-items:center;text-align:center;padding:12px 8px;border-radius:12px;background:var(--dunkel);border:2px solid var(--c);opacity:.7}.tipps .sieg{opacity:1;outline:3px solid var(--gold)}.tipps strong{font-size:20px}
 @media(max-height:680px){.pad button{min-height:44px}.schaetz{gap:8px;padding:12px}}
 .cats.eins{grid-template-columns:minmax(0,420px);justify-content:center}.einsatz{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(420px,100%)}.einsatz button{min-height:56px;font:800 22px Outfit,"Segoe UI",sans-serif;background:var(--feld);padding:0}.einsatz button:not(:disabled){box-shadow:inset 0 0 0 1.5px var(--gold)}.einsatz button:disabled{opacity:.35}
-@media(max-width:600px){#modal:has(.karte){position:fixed}.shop{gap:10px}}
+/* Handy: Fenster decken auch die untere Leiste ab, sonst fehlt der Platz */
+@media(max-width:600px),(max-height:560px){#modal{position:fixed}.shop{gap:10px}}
+@media(max-width:480px){.dosen{grid-template-columns:repeat(4,1fr)}.wurfreihe{gap:8px}.wuerfel,.win .wuerfel>svg:not(.ic){width:104px;height:104px}.win .muh>svg:not(.ic){width:80px;height:76px}.muh.ja b{font-size:20px}}
+@media(max-height:560px) and (min-width:601px){
+ .card{padding:10px 16px;gap:8px}.card h2{font-size:20px}.big{font-size:20px}.res{font-size:20px}
+ .schaetz{width:min(700px,100%);grid-template-columns:1fr 1fr;column-gap:16px}.schaetz .qhead,.schaetz .time{grid-column:1/-1}.schaetz .pad{grid-column:2;grid-row:2/6}.pad{gap:5px}
+ .ware .karte{padding:8px 10px;gap:3px}.ware .karte .ic{width:30px;height:30px}.ware .karte b{font-size:16px}.ware .karte p{font-size:12px;line-height:1.2}.ware .karte .kunst{width:52px;height:40px}.ware button{min-height:40px}
+ .win .karte{width:min(420px,100%);padding:14px 20px}.win .karte .ic{width:54px;height:54px}.win .karte b{font-size:22px}.win .karte .kunst{width:110px;height:84px}
+ .win .grosstier>svg:not(.ic){width:110px;height:100px}.wuerfel,.win .wuerfel>svg:not(.ic){width:92px;height:92px}.win .muh>svg:not(.ic){width:72px;height:68px}.go{min-height:46px;font-size:20px}
+ .einsatz{grid-template-columns:repeat(10,1fr);width:100%}.einsatz button{min-height:46px}.win div>svg:not(.ic){width:90px;height:90px}
+}
 .karte .kunst{width:120px;height:92px;display:block}.karte.selten{border-color:#ffd34d;background-image:radial-gradient(circle at 50% 25%,#ffe08a66,#0000 60%),linear-gradient(160deg,#ffffff2b,#0000 45%,#0004);box-shadow:0 0 22px #ffd34d88}.ware .karte .kunst{width:88px;height:68px}.win .karte .kunst{width:200px;height:153px;background:none;border-radius:0}
 @media(max-width:600px){.ware .karte .kunst{width:40px;height:31px;grid-row:1/3}}
