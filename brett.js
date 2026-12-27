@@ -268,7 +268,7 @@ const Brett = (() => {
   svg.querySelector("#zielBogen").innerHTML = `<g transform="translate(${zx - 12} ${zy})"><ellipse cx="-36" cy="11" rx="20" ry="5" fill="#10261c" opacity=".3"/><ellipse cx="50" cy="11" rx="20" ry="5" fill="#10261c" opacity=".3"/><path d="M-52 8H-32V-70H-52ZM32 8H52V-70H32Z" fill="#efe6d0"/><path d="M-39 8H-32V-70H-39ZM44 8H52V-70H44Z" fill="#b3a585"/><path d="M-52-6H-32M-52-20H-32M-52-34H-32M-52-48H-32M32-6H52M32-20H52M32-34H52M32-48H52M-44-6V8M-40-20V-6M-45-34V-20M-40-48V-34M40-6V8M44-20V-6M39-34V-20M44-48V-34" stroke="#8f8263" stroke-width="1" opacity=".7"/><path d="M-56 11H-28V4H-56ZM28 11H56V4H28ZM-55-60H-29V-66H-55ZM29-60H55V-66H29Z" fill="#cbbf9f"/><path d="M-50-60H-34V-26L-42-32-50-26ZM34-60H50V-26L42-32 34-26Z" fill="#b9252f"/><path d="M-42-60H-34V-26L-42-32ZM42-60H50V-26L42-32Z" fill="#8c1a24"/>
     <path d="M-60-70H60L54-100H-54Z" fill="#12303c"/><path d="M-60-70H60L58.5-76H-58.5Z" fill="#0b212a"/><path d="M-60-70H60V-64H-60ZM-54-100H54V-106H-54Z" fill="url(#gold)"/><circle cx="-43" cy="-85" r="3.5" fill="url(#gold)"/><circle cx="43" cy="-85" r="3.5" fill="url(#gold)"/><text y="-77" font-size="25" fill="#f8efd9" text-anchor="middle">Ziel</text><path d="M-16-108H16Q16-134 28-140L20-146 10-137 0-154-10-137-20-146-28-140Q-16-134-16-108Z" fill="url(#gold)"/><path d="M-16-113H16" stroke="#8a5c17" stroke-width="1.5"/><circle cy="-122" r="4" fill="#b9252f"/><circle cx="-10" cy="-120" r="2.5" fill="#1f5fae"/><circle cx="10" cy="-120" r="2.5" fill="#1f7a4d"/></g>`;
 
-  // Kuh: steht auf der Wiese vor der Brücke, bis sie jemand füttert, danach läuft sie dieser Figur hinterher. Füße bei (0,0).
+  // Begleiter: stehen neben ihrem Feld, bis sie jemand füttert, danach laufen sie dieser Figur hinterher. Füße bei (0,0).
   const KUHBILD = `<path d="M33-38Q41-34 38-20" stroke="#f4f1ea" stroke-width="2.4" fill="none"/><path d="M36-22Q41-19 38-12 35-16 36-22Z" fill="#231f20"/><path d="M14-18V-3H20L21-18ZM27-20V-4H33L34-22Z" fill="#d9d4c8"/><path d="M14-4H20V0H13.5ZM27-5H33.5V-1H26.5Z" fill="#4b423c"/>
     <path d="M-12-44Q2-52 18-49 34-49 36-36 37-22 30-18 16-13 2-15-12-18-14-32Z" fill="#fbf9f4"/><path d="M12-49.5Q26-51 30-45 25-40 27-32 20-24 14-31 16-40 12-49.5ZM33-42Q37-36 35.5-26 30-28 31-35ZM-12-44Q-4-49 3-48 9-42 5-34 7-24-1-22-13-24-14-32Z" fill="#262223"/><path d="M2-15Q18-12 31-18 24-13 20-13H8Z" fill="#cfc9bb"/><path d="M19-15Q24-10 28-16Z" fill="#f0a9a4"/>
     <path d="M-12-24V-3H-4.5L-3-20ZM0-22 1-3H8L9-22Z" fill="#fbf9f4"/><path d="M-7-20-6.5-3H-4.5L-3-20ZM6-20 6.5-3H8L9-22Z" fill="#cfc9bb"/><path d="M-12.5-4H-4.5V0H-13ZM.5-4H8V0H0Z" fill="#4b423c"/>
@@ -276,8 +276,37 @@ const Brett = (() => {
     <path d="M-18-58Q-17-69-6-69T6-58Q7-48 4-38 1-31-6-31T-16-38Q-19-48-18-58Z" fill="#262223"/><path d="M-6-69Q-1-69 1-65-1-56-3-52 0-42 4-38 1-30-6-30T-16-38Q-12-42-9-52-11-56-13-65-11-69-6-69Z" fill="#fbf9f4"/>
     <path d="M-15-38Q-14-43-6-43T3-38Q2-30-6-30T-15-38Z" fill="#f3c3b8"/><path d="M-11-40Q-6-43-1-40 0-36-6-34.5-12-36-11-40Z" fill="#2f2628"/><path d="M-9-33Q-6-31-3-33" stroke="#7a4c48" stroke-width="1.2" fill="none" stroke-linecap="round"/>
     <circle cx="-13" cy="-53" r="2.6" fill="#fff"/><circle cx="1" cy="-53" r="2.6" fill="#fff"/><circle cx="-12.6" cy="-52.7" r="1.7" fill="#120d0d"/><circle cx=".6" cy="-52.7" r="1.7" fill="#120d0d"/><path d="M-13-31Q-6-26 1-31L0-28Q-6-24-12-28Z" fill="#b9252f"/><circle cx="-6" cy="-24" r="3.4" fill="url(#gold)" stroke="#8a5c17" stroke-width=".8"/>`;
-  const kuhBild = `<svg viewBox="-36 -73 80 76" aria-hidden="true">${KUHBILD}</svg>`, WIESE = [500, 226];
-  let kuh = -1;
+  const BENNYBILD = `<path d="M21-28Q30-29 36-25 44-19 42.5-7 41.5-9 40-10 40.5-6 38.5-3.5 38-6 36.5-7.5 36-3.5 33.5-1.5 33-4.5 31-6.5 30-4.5 27.5-4 24-12 21-18Z" fill="#a34d1f"/><path d="M22-21Q29-19 32-5.5L31-6.5Q30-4.5 27.5-4 24-12 22-18Z" fill="#74300f"/><path d="M36-25Q44-19 42.5-7 41.5-9 40-10 40.5-6 38.5-3.5 38-6 36.5-7.5 36-3.5 33.5-1.5 33.2-3.5 32.3-5 35-9 34-15 35.5-14 36.3-12 37.5-19 36-25Z" fill="#e0a565"/><path d="M27-27.5Q34-26 36.5-18 32-23.5 27-24.5Z" fill="#c4692f"/>
+<path d="M9-14 11-5 8-3.5Q7-1.5 9-1.5H16L18-14Z" fill="#74300f"/><path d="M-31-16-29.5-5-32.5-3.5Q-34-1.5-32-1.5H-24L-22-16Z" fill="#74300f"/><path d="M-32.5-3.5-30-4.5H-24V-1.5H-32Q-34-1.5-32.5-3.5ZM8-3.5 11-4.5H15V-1.5H9Q7-1.5 8-3.5Z" fill="#b87a42"/>
+<path d="M-18-35Q-6-34 4-35 18-37 24-30 30-23 28-12L14-9Q12-9 10.5-6.5 9.5-8 8-9 7-6 3.5-5 3.5-7.5 2-9 1-6-2.5-4.5-2.5-7-4-8.5-6-6-9-6L-20-12Z" fill="#a34d1f"/>
+<path d="M-10-18Q4-13 14-17L14-9Q12-9 10.5-6.5 9.5-8 8-9 7-6 3.5-5 3.5-7.5 2-9 1-6-2.5-4.5-2.5-7-4-8.5-6-6-9-6Z" fill="#74300f"/><path d="M-8-12.5Q4-10 13-13.5L14-9Q12-9 10.5-6.5 9.5-8 8-9 7-6 3.5-5 3.5-7.5 2-9 1-6-2.5-4.5-2.5-7-4-8.5-6-6-9-6Z" fill="#d18f50"/><path d="M-3-29Q1-24 7-23.5-1-21-3-29ZM4-24Q7-19 12-18.5 5-16.5 4-24Z" fill="#8a3d17"/>
+<path d="M-10-34.5Q-4-34 4-35 18-37 23-31 12-33 4-31-4-30-10-31Z" fill="#c4692f"/>
+<path d="M12.5-22Q16-29 24-26.5 31-21 29-9.5 27.8-11 26.5-11.5 27-8 25-5.5 24.5-7 23.7-7.5L23.5-4 24-1.5Q24 0 22.5 0H15.5Q13.5-1.5 16-3.5L17.5-5 16-10Q11.5-15 12.5-22Z" fill="#b4592a"/><path d="M24-26.5Q31-21 29-9.5 27.8-11 26.5-11.5 27-8 25-5.5 24.5-7 23.7-7.5L23.5-4H21Q26-15 24-26.5Z" fill="#8a3d17"/><path d="M16-3.5 18-4.5H23.5L24-1.5Q24 0 22.5 0H15.5Q13.5-1.5 16-3.5Z" fill="#e0a565"/>
+<path d="M-37-31Q-40-23-37-15.5-36-17-34.5-17.5-35-13-32.5-10-32-12-30.5-13-30-9-27-6.5-26.5-9.5-25-11L-23.5-9-20-4-22.5-3.5Q-25-1.5-23 0H-14.5Q-13-1-13.5-4-12-5-11.5-7-10-5.5-9.5-3.5-6.5-7-7.5-12-6-11-5.5-9.5-2-24-12-36Z" fill="#b4592a"/>
+<path d="M-12-36Q-2-24-5.5-9.5-6-11-7.5-12-6.5-7-9.5-3.5-10-5.5-11.5-7-12-5-13.5-4H-16Q-11-12-12-20-10-28-16-34Z" fill="#8a3d17"/>
+<path d="M-37-31Q-40-23-37-15.5-36-17-34.5-17.5-35-13-32.5-10-32-12-30.5-13-30-9-27-6.5-26.5-9.5-25-11Q-24-10-22.5-8.5-20.5-11-20.5-14-19-13.5-18-12-14.5-21-17-31Z" fill="#e0a565"/><path d="M-35-26Q-31-21-33-14-33-20-35-26ZM-30-22Q-26-17-27.5-10-28.5-16-30-22ZM-20-27Q-19-21-22.5-14-22-21-20-27Z" fill="#b87a42"/>
+<path d="M-22.5-3.5-20-4.5H-13.5Q-13-1-14.5 0H-23Q-25-1.5-22.5-3.5Z" fill="#e0a565"/><path d="M-20-2V0M-17-2V0M19-2V0M21.5-2V0" stroke="#8a3d17" stroke-width=".7"/>
+<path d="M-36-36H-15V-31L-26-27-36-31Z" fill="#8a3d17"/><path d="M-36.5-33Q-27-26-15-34L-14.5-30.5Q-27-22.5-37.3-29.5Z" fill="#b9252f"/><path d="M-22-27.3Q-18-29-14.5-32L-14.5-30.5Q-18-27.3-23-25.8Z" fill="#8c1a24"/><circle cx="-27" cy="-24.5" r="3" fill="#d9a441" stroke="#8a5c17" stroke-width=".8"/>
+<path d="M-26-56Q-16-56-15.5-46-16-38-20-33-23-30-27-30T-34-33Q-38-39-37.5-46-36-56-26-56Z" fill="#b4592a"/><path d="M-22-55.5Q-16-54-15.5-46-16-38-20-33-23-30-27-30-20-36-20-44-20-51-22-55.5Z" fill="#8a3d17"/>
+<path d="M-28.5-54Q-26-55-25.5-52-26-46-23-42-20-38-22-34-24-30.5-27.5-30.5T-33-34Q-34-38-31-42-28-46-28.5-54Z" fill="#e0a565"/>
+<path d="M-33-54.5Q-40.5-56-41-46-40.8-43-41.9-40.5-41-40.5-40.4-41-40-37-41.3-34-40-34.5-39-35.5-38.6-31.5-39-28.8-33.5-31-33.8-40-35.5-47-33-54.5ZM-20-54.5Q-12-56-10-46-9.5-43-8-40.5-9.3-40.5-10-41-10-37-8.5-34-10-34.5-11-35.5-11.5-31.5-11-28.5-18-31-18-39-16.5-47-20-54.5Z" fill="#74300f"/><path d="M-34-53.5Q-39.5-54-40-45-39.3-39-37.4-33-36.4-36-36.9-39-35.7-37-35.3-35-36.8-46-34-53.5ZM-19-53.5Q-12.5-53-11.5-45-12.5-39-13.5-33-15-36-14.5-39-15.8-37-16-35-14.5-46-19-53.5Z" fill="#9a471c"/>
+<circle cx="-31.5" cy="-45" r="2.1" fill="#160c08"/><circle cx="-22" cy="-45" r="2.1" fill="#160c08"/><circle cx="-32.2" cy="-45.8" r=".7" fill="#fff"/><circle cx="-22.7" cy="-45.8" r=".7" fill="#fff"/><path d="M-33.5-48.6Q-32-50-30.3-49M-23.3-49Q-21.5-50-20-48.6" stroke="#e0a565" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+<path d="M-30.5-40Q-27.3-42-24-40-23.5-36.5-27.3-35.8-31-36.5-30.5-40Z" fill="#221512"/><path d="M-29-39.8Q-27.5-40.7-26-39.9" stroke="#8d7a74" stroke-width=".8" fill="none"/><path d="M-27.3-36V-34.2M-31-34.2Q-29-32.6-27.3-34.2-25.5-32.6-23.5-34.2" stroke="#6b3215" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+  const TIERE = [{ svg: KUHBILD, box: "-36 -73 80 76" }, { svg: BENNYBILD, box: "-42 -58 88 60" }], tierBild = TIERE.map(t => `<svg viewBox="${t.box}" aria-hidden="true">${t.svg}</svg>`);
+  // Bester Platz neben jedem Feld: an Land, möglichst ohne Weg, Felder, Läden und Zielbogen zu verdecken
+  const staende = LAEDEN.map(([k, seite]) => { const l = len * k / ZIEL, a = weg.getPointAtLength(l - 4), b = weg.getPointAtLength(l + 4), t = Math.hypot(b.x - a.x, b.y - a.y); return [punkte[k][0] - (b.y - a.y) / t * seite * 66, punkte[k][1] + (b.x - a.x) / t * seite * 60 + 20]; });
+  const plaetze = punkte.map(([x, y], i) => {
+    let best = null, wert = 30;
+    for (let r = 44; r <= 74; r += 6) for (let w = 0; w < 24; w++) {
+      const a = x + Math.cos(w * Math.PI / 12) * r, b = y + Math.sin(w * Math.PI / 12) * r + 18;
+      if (![LINKS, RECHTS, VULKAN].some(p => [[-26, 0], [26, 0], [0, 6], [0, -20]].every(([q, z]) => drin(p, a + q, b + z)))) continue;
+      const nah = ([px, py], rand) => Math.hypot(Math.max(0, Math.abs(px - a) - 30), Math.max(0, py > b ? py - b : b - 58 - py)) < rand;
+      const punkt = punkte.reduce((s, p) => s + (nah(p, 17) ? 12 : 0), 0) + reihe.reduce((s, p) => s + (nah(p, 8) ? 1.2 : 0), 0) + (staende.some(s => Math.abs(s[0] - a) < 62 && Math.abs(s[1] - b) < 62) ? 40 : 0) + (Math.abs(punkte[ZIEL][0] - 12 - a) < 90 && b - 60 < punkte[ZIEL][1] + 10 && b > punkte[ZIEL][1] - 150 ? 40 : 0) + (r - 44) / 12;
+      if (punkt < wert) { wert = punkt; best = [r1(a), r1(b)]; }
+    }
+    return best;
+  });
+  let tiere = [];
 
   // Barriere quer über den Weg zwischen Feld TOR und dem nächsten
   svg.querySelector("#zielBogen").insertAdjacentHTML("beforebegin", (() => { const [x, y] = punkte[TOR].map((v, i) => r1((v + punkte[TOR + 1][i]) / 2)), pfosten = q => `<path d="M-9 ${q + 6}V${q - 24}H9V${q + 6}Z" fill="#cbbf9f"/><path d="M3 ${q + 6}V${q - 24}H9V${q + 6}Z" fill="#8f8263"/><path d="M-12 ${q - 24}H12L0 ${q - 36}Z" fill="#8c1a24"/><circle cy="${q - 36}" r="3" fill="url(#gold)"/>`;
@@ -290,14 +319,17 @@ const Brett = (() => {
   const zeichne = () => {
     const nah = Math.abs(orte[0] - orte[1]) < 1;
     const teile = orte.map((p, i) => { const [x, y] = ort(p); return { id: "pawn" + i, x: x + (nah ? (i ? 27 : -27) : 0), y: y + 7 }; });
-    if (kuh < 0) teile.push({ id: "kuh", x: WIESE[0], y: WIESE[1] });
-    else { const p = orte[kuh], [x, y] = ort(Math.max(0, p - 1.4)); teile.push({ id: "kuh", x: p < 1.4 ? x + (kuh ? 1 : -1) * 70 : x, y: y + 4 }); }
+    tiere.forEach((t, n) => {
+      if (t.wer < 0) { const [x, y] = plaetze[t.feld]; return teile.push({ id: "tier" + n, x, y }); }
+      const weit = 1.4 + tiere.slice(0, n).filter(v => v.wer === t.wer).length * 1.1, p = orte[t.wer], [x, y] = ort(Math.max(0, p - weit));
+      teile.push({ id: "tier" + n, x: p < weit ? x + (t.wer ? 1 : -1) * 50 * weit : x, y: y + 4 });
+    });
     teile.sort((a, b) => a.y - b.y || (a.id > b.id ? 1 : -1));
     teile.forEach((t, n) => { const g = pawns.querySelector("#" + t.id); if (!g) return; g.setAttribute("transform", `translate(${r1(t.x)} ${r1(t.y)})`); if (pawns.children[n] !== g) pawns.insertBefore(g, pawns.children[n] ?? null); });
   };
   const setTor = offen => { svg.querySelector("#torGitter").style.display = offen ? "none" : ""; };
-  const setKuh = w => { kuh = w; pawns.querySelector("#hunger").style.display = w < 0 ? "" : "none"; zeichne(); };
-  const setFiguren = f => { figs = f; pawns.innerHTML = f.map((n, i) => `<g id="pawn${i}"><ellipse cx="8" cy="3" rx="32" ry="11" fill="#1c1408" opacity=".4"/><ellipse rx="29" ry="10" fill="${FARBEN[i]}" stroke="#e3b75a" stroke-width="3"/><g transform="translate(0 2)scale(.92)">${figur(n, i)}</g></g>`).join("") + `<g id="kuh"><ellipse cx="10" cy="0" rx="30" ry="7" fill="#1c1408" opacity=".35"/>${KUHBILD}<g id="hunger"><path d="M-4-80 2-88H-8Q-20-88-20-100T-8-112H12Q24-112 24-100T12-88H8Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-10 -112)" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${MAIS.bild}"/></g></g></g>`; setKuh(kuh); };
+  const setTiere = t => { tiere = t; TIERE.forEach((_, n) => { const g = pawns.querySelector("#tier" + n); g.style.display = t[n] ? "" : "none"; g.querySelector(".hunger").style.display = t[n]?.wer < 0 ? "" : "none"; }); zeichne(); };
+  const setFiguren = f => { figs = f; pawns.innerHTML = f.map((n, i) => `<g id="pawn${i}"><ellipse cx="8" cy="3" rx="32" ry="11" fill="#1c1408" opacity=".4"/><ellipse rx="29" ry="10" fill="${FARBEN[i]}" stroke="#e3b75a" stroke-width="3"/><g transform="translate(0 2)scale(.92)">${figur(n, i)}</g></g>`).join("") + TIERE.map((t, n) => `<g id="tier${n}"><ellipse cx="6" cy="0" rx="32" ry="7" fill="#1c1408" opacity=".35"/>${t.svg}<g class="hunger" transform="translate(0 ${n ? 16 : 0})"><path d="M-4-80 2-88H-8Q-20-88-20-100T-8-112H12Q24-112 24-100T12-88H8Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-10 -112)" fill="none" stroke="${BEGLEITER[n].futter.farbe}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${BEGLEITER[n].futter.bild}"/></g></g></g>`).join(""); setTiere(tiere); };
   const hochkant = () => svg.clientWidth / Math.max(1, svg.clientHeight) < 1.25;
   const ziel = () => {
     const w = svg.clientWidth || 1, h = svg.clientHeight || 1, a = w / h;
@@ -332,7 +364,7 @@ const Brett = (() => {
   });
   setFiguren(figs); setCam(ziel());
   return {
-    FIGUREN, portrait, kuhBild, setKuh, setTor, setFiguren, laufe, hochkant,
+    FIGUREN, portrait, tierBild, setTiere, platz: i => plaetze[i], setTor, setFiguren, laufe, hochkant,
     setOrte(o) { gang++; orte = [...o]; zeichne(); },
     // Kleiner Text, der über einer Figur aufsteigt, z. B. "+3"
     ruf(i, text, farbe) {
