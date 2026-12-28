@@ -3,20 +3,39 @@ const assert = require("node:assert"), { read, load, between } = require("./load
 const { CARDS, EVENTS, GOAL, GATE, SHOPS, BENNY_LOOT, steal } = load(read("cards.js"), "CARDS", "EVENTS", "GOAL", "GATE", "SHOPS", "BENNY_LOOT", "steal");
 
 const player = (pos = 10, coins = 6, cards = []) => ({ name: "x", pos, coins, cards: [...cards], slowed: false });
-const card = name => CARDS.find(c => c.name === name), event = name => EVENTS.find(e => e.name === name);
+const card = name => CARDS.find(c => c.name.replaceAll("\u00AD", "") === name), event = name => EVENTS.find(e => e.name === name);
 const positions = players => players.map(p => p.pos), money = players => players.map(p => p.coins);
 
 // ---------- Cards ----------
 {
   const me = player(), other = player(20), buff = {};
-  ["Doppelschritt", "Halbe-halbe", "Zweite Chance", "Rempler"].forEach(n => card(n).run(me, other, buff));
+  ["Doppel-Wumms", "Laminierter Zettel", "Hätte, hätte, Fahrradkette", "Passat, linke Spur"].forEach(n => card(n).run(me, other, buff));
   assert.deepEqual(buff, { double: true, half: true, chance: true, bump: true });
-  card("Langfinger").run(me, other, buff); assert.equal(me.coins, 12);
-  card("Klebefalle").run(me, other, buff); assert(other.slowed);
-  assert(!card("Kartenklau").canUse(me, other));
-  other.cards = [2]; assert(card("Kartenklau").canUse(me, other));
-  card("Kartenklau").run(me, other, buff); assert.deepEqual([me.cards, other.cards], [[2], []]);
-  assert(card("Rempler").canUse(player(3), player(5)) && !card("Rempler").canUse(player(5), player(5)));
+  card("Rundfunkbeitrag").run(me, other, buff); assert.equal(me.coins, 12);
+  card("Schienenersatzverkehr").run(me, other, buff); assert(other.slowed);
+  assert(!card("Handtuch drauf").canUse(me, other));
+  other.cards = [2]; assert(card("Handtuch drauf").canUse(me, other));
+  card("Handtuch drauf").run(me, other, buff); assert.deepEqual([me.cards, other.cards], [[2], []]);
+  assert(card("Passat, linke Spur").canUse(player(3), player(5)) && !card("Passat, linke Spur").canUse(player(5), player(5)));
+}
+
+// ---------- Rolling with cards ----------
+{
+  const code = between(read("game.js"), "const rollDie =", "\n};") + "\n};";
+  const roll = (name, dice, { cow = false, slowed = false } = {}) => {
+    const buff = {}, me = { ...player(1), slowed }; card(name).run(me, player(20), buff);
+    const state = { phase: "ready-to-roll", move: { who: 0, kind: "question" }, buff, pets: [{ who: cow ? 0 : -1 }, { who: -1 }], players: [me, player(20)] };
+    let steps; const rolls = [...dice], random = n => { const r = rolls.shift() ?? 0; assert(r < n); return r; };
+    new Function("s", "random", "advance", "commit", "turnTimer", `${read("cards.js")}\n${code}\nrollDie();`)(state, random, (_, who, n) => { steps = n; return {}; }, () => {}, 0);
+    return steps;
+  };
+  assert.equal(roll("Doppel-Wumms", [4]), 10);
+  assert.equal(roll("Kong Strong", [5, 3]), 10);
+  assert.equal(roll("Kong Strong", [5, 3, 0], { cow: true }), 12);
+  assert.deepEqual([0, 1, 2].map(r => roll("Nougat Crossong", [r])), [4, 5, 6]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(r => roll("Pudding mit Gabel", [r])), [1, 1, 1, 12, 15, 18]);
+  assert.equal(roll("Pudding mit Gabel", [2, 0], { cow: true }), 1);
+  assert.equal(roll("Pudding mit Gabel", [3], { slowed: true }), 6);
 }
 
 // ---------- Single events ----------
