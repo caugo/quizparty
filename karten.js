@@ -4,14 +4,14 @@ const ROTE = [10, 19, 28, 37, 47], GRUENE = [4, 8, 13, 17, 22, 26, 30, 34, 39, 4
 // Läden stehen neben diesen Feldern am Wegrand (Feld, Seite). Wer daran vorbeiläuft oder dort landet, kann einkaufen.
 const LAEDEN = [[7, 1], [16, 1], [24, -1], [33, -1], [41, 1]];
 // Begleiter stehen in jeder Partie auf zwei zufälligen Feldern. Ihr Futter gibt es in einem Laden, der auf dem Weg davor liegt.
-// Wer einen Begleiter als Erster füttert, dem folgt er.
+// Jedes Futter gibt es nur einmal pro Partie. Wer den Begleiter füttert, dem folgt er.
 const KUHPLUS = 2;   // so viel gibt die Kuh mit 50 % Chance auf den Wurf dazu
 const BENNYFUND = 3, BENNYBEUTE = 3;   // Münzen beim Schnüffeln und beim Überholen
 const BEGLEITER = [
   { name: "Kuh", wer: "Die Kuh", wen: "die Kuh", ruf: "Muh!", ton: [196, 165, 220], spruch: "Muh! Ich habe Hunger.", kann: `gibt dir bei jedem Wurf mit 50 % Chance +${KUHPLUS}`,
-    futter: { name: "Maiskolben", preis: 9, farbe: "#a16207", text: "Futter für die Kuh. Fütterst du sie zuerst, folgt sie dir und hilft beim Würfeln.", bild: "M12 2q5 4 4 11-1 5-4 6-3-1-4-6Q7 6 12 2M9 7h6M8.5 11h7M9 15h6M12 3v15M12 22q-8-2-8-10 4 1 5 5M12 22q8-2 8-10-4 1-5 5" } },
+    futter: { name: "Maiskolben", preis: 9, farbe: "#a16207", text: "Futter für die Kuh, nur einmal da. Fütterst du sie, folgt sie dir und hilft beim Würfeln.", bild: "M12 2q5 4 4 11-1 5-4 6-3-1-4-6Q7 6 12 2M9 7h6M8.5 11h7M9 15h6M12 3v15M12 22q-8-2-8-10 4 1 5 5M12 22q8-2 8-10-4 1-5 5" } },
   { name: "Benny", wer: "Benny", wen: "Benny", ruf: "Wuff!", ton: [523, 392, 523], spruch: "Wuff! Hast du was Leckeres?", kann: `erschnüffelt bei jedem Wurf mit 50 % Chance ${BENNYFUND} Münzen und klaut deinem Gegner beim Überholen ${BENNYBEUTE} Münzen`,
-    futter: { name: "Hunderiegel", preis: 7, farbe: "#9a3412", text: "Futter für Benny. Fütterst du ihn zuerst, folgt er dir und besorgt dir Münzen.", bild: "M5 15 15 5l4 4L9 19zM8 12l4 4M11 9l4 4M3 17l4 4M17 3l4 4" } },
+    futter: { name: "Hunderiegel", preis: 7, farbe: "#9a3412", text: "Futter für Benny, nur einmal da. Fütterst du ihn, folgt er dir und besorgt dir Münzen.", bild: "M5 15 15 5l4 4L9 19zM8 12l4 4M11 9l4 4M3 17l4 4M17 3l4 4" } },
 ];
 const BEGLEITER_AB = 11, BEGLEITER_BIS = 40;   // nicht auf den ersten und letzten 10 Feldern
 // Vor der Barriere bleibt jeder stehen. Nur eine richtige Antwort auf eine schwere Frage bringt einen von dort ins Ziel.

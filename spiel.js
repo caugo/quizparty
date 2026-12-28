@@ -161,12 +161,14 @@ const wuerfle = () => {
   const info = `${ich.name} läuft ${n} ${n === 1 ? "Feld" : "Felder"} vor`, lauf = schritt(sp, wer, n, art, art === "frage" && !!s.buff.rempler);
   setze({ phase: "wurf", zahl, muh, fund, info: (muh ? `Die Kuh gibt +${KUHPLUS}! ` : "") + (fund ? `Benny findet ${BENNYFUND} Münzen! ` : "") + info + (zusatz ? ` (${zusatz})` : ""), alt, sp, lauf, buff: {} });
 };
+// Jedes Futter gibt es pro Partie nur einmal. Wer es trägt, hat es dem anderen weggekauft.
+const futterBei = (z, b) => z.sp.findIndex(p => p.futter[b]);
 const nachLauf = () => {
   const p = s.sp[s.lauf.wer], tier = s.begl.findIndex(b => b.wer < 0 && b.feld === p.pos);
   if (p.pos >= ZIEL || !s.lauf.halt) angekommen();
   else if (tier >= 0) setze({ phase: "tier", tier });
   else {
-    const essen = [0, 1].filter(b => s.begl[b].wer < 0 && s.begl[b].laden === p.pos && !p.futter[b]);
+    const essen = [0, 1].filter(b => s.begl[b].wer < 0 && s.begl[b].laden === p.pos && futterBei(s, b) < 0);
     const alle = KARTEN.map((_, i) => i), ware = mische(alle.filter(i => !KARTEN[i].selten)).slice(0, 3 - essen.length);
     if (Math.random() < KAESECHANCE) ware[zufall(ware.length)] = alle.find(i => KARTEN[i].selten);
     setze({ phase: "laden", essen, ware });
@@ -175,11 +177,10 @@ const nachLauf = () => {
 const fuettere = ja => {
   if (s.phase !== "tier") return;
   clearTimeout(schluss);
-  const sp = structuredClone(s.sp), begl = structuredClone(s.begl), t = s.tier, wer = s.lauf.wer, p = sp[wer], er = sp[1 - wer];
+  const sp = structuredClone(s.sp), begl = structuredClone(s.begl), t = s.tier, wer = s.lauf.wer, p = sp[wer];
   if (!ja) return nachLaden(sp);
   if (!p.futter[t]) return;
   p.futter[t] = false; begl[t].wer = wer;
-  if (er.futter[t]) { er.futter[t] = false; er.muenzen += BEGLEITER[t].futter.preis; }   // sein Futter ist jetzt nutzlos, also Geld zurück
   setze({ phase: "gefuettert", begl, sp });
 };
 const nachLaden = sp => {   // nach dem Einkauf die restlichen Schritte laufen
@@ -398,7 +399,7 @@ const zeige = async (z, g) => {
     hud(z);
   };
   $("hud").hidden = $("dock").hidden = $("btnMenu").hidden = false;
-  Brett.setOrte(alt); Brett.setTiere(z.begl); Brett.setTor(z.lauf?.art === "tor" || z.phase === "ende");
+  Brett.setOrte(alt); Brett.setTiere(z.begl.map((b, i) => ({ ...b, weg: futterBei(z, i) >= 0 }))); Brett.setTor(z.lauf?.art === "tor" || z.phase === "ende");
   hud(z, alt);
   if (z.phase === "wahl") {
     const amTor = z.sp[z.dran].pos >= TOR;
@@ -458,7 +459,7 @@ const zeige = async (z, g) => {
     Brett.setFokus(z.lauf.wer);
     piep(784, 988);
     $("dock").innerHTML = `<p class="big">${name} ist im Kartenladen</p>`;
-    const m = modal(`<div class="qhead"><h2>Kartenladen</h2><span class="geld">${MUENZE}${p.muenzen}</span></div><p>${!ich ? `${name} sieht sich um.` : voll ? `Du hast schon ${MAXKARTEN} Karten, mehr passen nicht auf die Hand.${z.essen.length ? " Futter kannst du trotzdem kaufen." : ""}` : arm ? `Dafür reichen deine Münzen gerade nicht.${p.pos < LAEDEN.at(-1)[0] ? " Komm beim nächsten Laden wieder." : ""}` : "Kauf eine Karte. Einsetzen kannst du sie, wenn du wieder dran bist."}</p>
+    const m = modal(`<div class="qhead"><h2>Kartenladen</h2><span class="geld">${MUENZE}${p.muenzen}</span></div><p>${!ich ? `${name} sieht sich um.` : voll ? `Du hast schon ${MAXKARTEN} Karten, mehr passen nicht auf die Hand.${z.essen.length ? " Futter kannst du trotzdem kaufen." : ""}` : arm ? `Dafür reichen deine Münzen gerade nicht.${p.pos < LAEDEN.at(-1)[0] ? " Komm beim nächsten Laden wieder." : ""}` : "Kauf eine Karte. Einsetzen kannst du sie, wenn du wieder dran bist."}${BEGLEITER.map((b, i) => z.begl[i].wer < 0 && z.begl[i].laden === p.pos && futterBei(z, i) >= 0 ? ` Der ${b.futter.name} ist ausverkauft.` : "").join("")}</p>
       <div class="ware">${z.essen.map(b => [b, BEGLEITER[b].futter]).map(([b, f]) => karteHtml(f, `<button type="button" data-w="f${b}" ${!ich || p.muenzen < f.preis ? "disabled" : ""}>${MUENZE}${f.preis}</button>`)).join("")}${z.ware.map(k => karteHtml(KARTEN[k], `<button type="button" data-w="${k}" ${!ich || voll || p.muenzen < KARTEN[k].preis ? "disabled" : ""}>${MUENZE}${KARTEN[k].preis}</button>`)).join("")}</div>
       <button type="button" class="alt" id="nix" ${ich ? "" : "disabled"}>${ich ? (z.lauf.rest ? "Weiterlaufen, ohne zu kaufen" : "Schließen, ohne zu kaufen") : `${name} überlegt …`}</button>`, "shop");
     m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => ich && s === z && kaufe(b.dataset.w[0] === "f" ? b.dataset.w : +b.dataset.w));
@@ -467,7 +468,7 @@ const zeige = async (z, g) => {
   } else if (z.phase === "tier") {
     const p = z.sp[z.lauf.wer], b = BEGLEITER[z.tier], hat = p.futter[z.tier]; Brett.setFokus(z.lauf.wer); piep(...b.ton);
     $("dock").innerHTML = `<p class="big">${name} trifft ${b.wen}</p>`;
-    modal(`<div class="grosstier">${Brett.tierBild[z.tier]}</div><h2>${b.spruch}</h2><p>${hat ? `Fütterst du ${b.wen}, folgt ${z.tier ? "er" : "sie"} dir und ${b.kann}.` : `Dafür brauchst du einen ${b.futter.name}. Den gab es im ${1 + LAEDEN.findIndex(l => l[0] === z.begl[z.tier].laden)}. Laden für ${b.futter.preis} Münzen. Auf der Karte hängt dort ein Schild mit dem Futter.`}</p>
+    modal(`<div class="grosstier">${Brett.tierBild[z.tier]}</div><h2>${b.spruch}</h2><p>${hat ? `Fütterst du ${b.wen}, folgt ${z.tier ? "er" : "sie"} dir und ${b.kann}.` : futterBei(z, z.tier) >= 0 ? `Den einzigen ${b.futter.name} hat schon ${esc(z.sp[futterBei(z, z.tier)].name)} gekauft.` : `Dafür brauchst du einen ${b.futter.name}. Den gab es im ${1 + LAEDEN.findIndex(l => l[0] === z.begl[z.tier].laden)}. Laden für ${b.futter.preis} Münzen. Auf der Karte hängt dort ein Schild mit dem Futter.`}</p>
       <div class="acts">${hat ? `<button type="button" class="go" id="fuettern" ${ich ? "" : "disabled"}>${b.futter.name} füttern</button>` : ""}<button type="button" class="alt" id="nix" ${ich ? "" : "disabled"}>${ich ? (z.lauf.rest ? "Weiterlaufen" : "Schließen") : `${name} überlegt …`}</button></div>`, "win");
     if ($("fuettern")) $("fuettern").onclick = () => ich && s === z && fuettere(true);
     $("nix").onclick = () => ich && s === z && fuettere(false);
@@ -571,7 +572,7 @@ const regeln = () => `<details id="regeln"><summary>Spielregeln und Felder</summ
       <li><i style="background:#7d3f98">L</i>Läden am Wegrand: Läufst du vorbei, kannst du mit deinen Münzen eine Karte kaufen und sie später einsetzen.</li>
       <li>Schätzfragen: Jede ${SCHAETZ_ALLE}. Frage schätzen beide eine Zahl. Wer näher dran ist, gewinnt. Bei Gleichstand zählt die schnellere Antwort.</li>
       <li>Heiliger Hessischer Handkäse: liegt selten im Laden und bringt dich bei einer richtigen Antwort ${KAESE} Felder vor.</li>
-      <li>Begleiter: Die Kuh und der Hund Benny stehen in jeder Partie auf anderen Feldern. Maiskolben und Hunderiegel gibt es in einem Laden davor, dort hängt ein Schild mit dem Futter. Wer einen Begleiter zuerst füttert, dem folgt er. ${BEGLEITER.map(b => `${b.wer} ${b.kann}.`).join(" ")}</li>
+      <li>Begleiter: Die Kuh und der Hund Benny stehen in jeder Partie auf anderen Feldern. Maiskolben und Hunderiegel gibt es in einem Laden davor, dort hängt ein Schild mit dem Futter. Jedes Futter gibt es nur einmal pro Partie. Wer einen Begleiter füttert, dem folgt er. ${BEGLEITER.map(b => `${b.wer} ${b.kann}.`).join(" ")}</li>
       <li>Münzduell: Landest du nach deinem Wurf auf dem Feld deines Gegners, setzt jeder ${EINSATZ} Münzen. Wer weniger hat, setzt alles. Die schnellste richtige Antwort bekommt den Einsatz des anderen. Hat einer keine Münzen, fällt das Duell aus.</li>
       <li>Barriere: Kurz vor dem Ziel bleibt jeder stehen. Ab dem nächsten Zug bekommst du dort eine schwere Frage. Richtig heißt Sieg, falsch heißt warten bis zum nächsten Zug.</li>
       <li>Felder wirken nur nach einer Kategorie-Frage, nicht wenn dich eine Karte oder ein Duell bewegt. Läden öffnen immer.</li></ul></details>`;
