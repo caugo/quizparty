@@ -2,13 +2,13 @@
 // Neue Fragen einfach als Zeile ergänzen; das Spiel mischt die Antworten selbst.
 const KATEGORIEN = [
 { id: "wissenschaft", name: "Wissenschaft", farbe: "#7a3fd0", fragen: `
-Welcher Bestandteil des Atoms bestimmt, um welches Element es sich handelt?|Zahl der Protonen|Zahl der Neutronen|Zahl der Elektronenhüllen|Zahl der Quarks
+Was legt fest, zu welchem Element ein Atom gehört?|Zahl der Protonen|Zahl der Neutronen|Zahl der Elektronenhüllen|Zahl der Quarks
 Welches Edelgas ist in der Erdatmosphäre am häufigsten?|Argon|Helium|Neon|Krypton
 Was besagt der zweite Hauptsatz der Thermodynamik über ein abgeschlossenes System?|Die Entropie nimmt nicht ab|Die Energie nimmt stetig zu|Die Temperatur bleibt immer gleich|Der Druck sinkt mit der Zeit
 Wer stellte 1869 ein Periodensystem auf, das unbekannte Elemente vorhersagte?|Dmitri Mendelejew|Antoine Lavoisier|John Dalton|Ernest Rutherford
 Welche Einheit hat die Kraft im SI-System?|Newton|Joule|Pascal|Watt
 Was beschreibt die Halbwertszeit?|Die Zeit, bis die Hälfte der Kerne zerfallen ist|Die Hälfte der Lebensdauer eines Atoms|Die Zeit bis zum vollständigen Zerfall|Die Dauer einer Kernspaltung
-Wie heißt die Unschärferelation nach ihrem Entdecker?|Heisenbergsche|Schrödingersche|Bohrsche|Plancksche
+Nach wem ist die Unschärferelation der Quantenphysik benannt?|Werner Heisenberg|Erwin Schrödinger|Niels Bohr|Max Planck
 Welche Bindung entsteht, wenn sich zwei Atome Elektronenpaare teilen?|Kovalente Bindung|Ionenbindung|Metallische Bindung|Wasserstoffbrücke
 Was ist ein Katalysator?|Ein Stoff, der die Aktivierungsenergie senkt|Ein Stoff, der bei der Reaktion verbraucht wird|Ein Stoff, der das Gleichgewicht verschiebt|Ein Stoff, der jede Reaktion bremst
 Marie Curie erhielt Nobelpreise in welchen zwei Fächern?|Physik und Chemie|Chemie und Medizin|Physik und Medizin|Chemie und Frieden
@@ -28,7 +28,7 @@ Welche Größe misst man in Ampere?|Stromstärke|Spannung|Widerstand|Ladung
 Welche Strahlung hält schon ein Blatt Papier auf?|Alphastrahlung|Betastrahlung|Gammastrahlung|Röntgenstrahlung
 Wie lautet das zweite Newtonsche Gesetz?|F = m · a|E = m · c²|p = m · v|U = R · I
 Welches Gas entsteht, wenn Salzsäure mit Zink reagiert?|Wasserstoff|Sauerstoff|Chlor|Kohlendioxid
-Wie heißt der Mittelwert, der eine geordnete Liste genau in zwei Hälften teilt?|Median|Modus|Arithmetisches Mittel|Varianz
+Wie heißt der Wert, der eine geordnete Datenreihe in zwei gleich große Hälften teilt?|Median|Modus|Arithmetisches Mittel|Varianz
 Wer entdeckte 1928 zufällig das Penicillin?|Alexander Fleming|Louis Pasteur|Robert Koch|Paul Ehrlich
 Warum ist Diamant härter als Graphit?|Seine Atome sind anders angeordnet|Er enthält zusätzlich Silizium|Er hat schwerere Atome|Er enthält Metallionen
 Welche Farbe des sichtbaren Lichts hat die kürzeste Wellenlänge?|Violett|Rot|Grün|Gelb` },
@@ -36,31 +36,31 @@ Welche Farbe des sichtbaren Lichts hat die kürzeste Wellenlänge?|Violett|Rot|G
 Was besagt das Ohmsche Gesetz?|U = R · I|P = U · I|F = m · a|E = m · c²
 Welcher Motor arbeitet mit Selbstzündung statt mit Zündkerzen?|Dieselmotor|Ottomotor|Wankelmotor|Elektromotor
 Wofür steht die Abkürzung GPS?|Global Positioning System|General Positioning Satellite|Global Phone Service|Geographic Position Signal
-Welches Halbleitermaterial steckt in den meisten Computerchips?|Silizium|Germanium|Kupfer|Graphit
+Welches Halbleitermaterial steckt in den meisten Computerchips?|Silizium|Germanium|Galliumarsenid|Selen
 Welche Netzfrequenz hat das europäische Stromnetz?|50 Hertz|60 Hertz|100 Hertz|230 Hertz
-Wozu dient ein Transformator?|Er ändert die Wechselspannung|Er macht aus Gleichstrom Licht|Er speichert elektrische Ladung|Er misst die Stromstärke
-Was gewinnt ein Auto bei der Rekuperation zurück?|Bremsenergie|Abgaswärme|Regenwasser|Kühlmittel
+Wozu dient ein Transformator?|Er ändert die Höhe einer Wechselspannung|Er wandelt Wechselstrom in Gleichstrom|Er speichert elektrische Ladung|Er misst die Stromstärke
+Was gewinnt ein Auto bei der Rekuperation zurück?|Bremsenergie|Abgaswärme|Kühlmittel|Kraftstoffdampf
 Wer verbesserte im 18. Jahrhundert die Dampfmaschine entscheidend?|James Watt|George Stephenson|Nikola Tesla|Michael Faraday
 Aus welchen Bestandteilen besteht Beton vor allem?|Zement, Gesteinskörnung und Wasser|Kalk, Ton und Stahl|Gips, Sand und Harz|Asche, Lehm und Wasser
 Welche Legierung entsteht aus Kupfer und Zinn?|Bronze|Messing|Stahl|Amalgam
-Was verhindert ein Antiblockiersystem?|Das Blockieren der Räder beim Bremsen|Das Überhitzen des Motors|Das Durchdrehen beim Anfahren|Das Verstellen der Lenkung
+Was verhindert das ABS im Auto?|Das Blockieren der Räder beim Bremsen|Das Überhitzen des Motors|Das Durchdrehen beim Anfahren|Das Beschlagen der Scheiben
 Welches Prinzip nutzt ein Glasfaserkabel?|Totalreflexion|Elektrische Leitung|Magnetische Induktion|Schallübertragung
 Wie viel Watt sind ungefähr 1 PS?|735 Watt|100 Watt|1000 Watt|1500 Watt
 Welches Element steckt in den Akkus der meisten Smartphones?|Lithium|Blei|Quecksilber|Zink
-Warum fliegt ein Flugzeug?|Die Flügel erzeugen Auftrieb|Das Kerosin ist leichter als Luft|Die Triebwerke blasen nach unten|Die Kabine hat Unterdruck
+Was hält ein Flugzeug im Reiseflug in der Luft?|Der Auftrieb an den Flügeln|Der Schub der Triebwerke nach unten|Der Überdruck in der Kabine|Die warme Luft unter dem Rumpf
 Was heißt CAD in der Konstruktion?|Computer-aided Design|Central Automatic Drive|Computer Analog Display|Controlled Assembly Device
 Wie funktioniert ein Induktionsherd?|Ein Magnetfeld erhitzt den Topfboden|Heißes Gas strömt unter die Platte|Mikrowellen erhitzen das Essen|Ein Glühdraht erwärmt das Glas
-Welche Brücke hängt ihre Fahrbahn an schrägen Seilen direkt an Pylone?|Schrägseilbrücke|Bogenbrücke|Balkenbrücke|Fachwerkbrücke
+Bei welcher Brücke führen schräge Seile von den Pylonen direkt zur Fahrbahn?|Schrägseilbrücke|Hängebrücke|Bogenbrücke|Fachwerkbrücke
 Was bezeichnet der Wirkungsgrad?|Nutzenergie geteilt durch zugeführte Energie|Höchstleistung geteilt durch Gewicht|Drehzahl mal Drehmoment|Laufzeit bis zur vollen Leistung
 Wer gilt als Erfinder des Wechselstrom-Induktionsmotors?|Nikola Tesla|Thomas Edison|Werner von Siemens|Alessandro Volta
 Wie viele Takte hat der übliche Ottomotor im Auto?|Vier|Zwei|Drei|Sechs
 Was wandelt eine Solarzelle in Strom um?|Licht|Wärme|Wind|Schall
 Aus welchen Metallen besteht Messing?|Kupfer und Zink|Kupfer und Zinn|Eisen und Nickel|Aluminium und Kupfer
-Was macht ein Gleichrichter?|Er wandelt Wechselstrom in Gleichstrom|Er erhöht die Netzfrequenz|Er richtet Antennen aus|Er misst den Widerstand
+Was macht ein Gleichrichter?|Er wandelt Wechselstrom in Gleichstrom|Er wandelt Gleichstrom in Wechselstrom|Er erhöht die Netzfrequenz|Er teilt Strom auf mehrere Kabel auf
 Wer baute 1886 den Motorwagen, der als erstes Auto gilt?|Carl Benz|Henry Ford|Rudolf Diesel|Ferdinand Porsche
 Welches Bauteil lässt Strom nur in eine Richtung durch?|Diode|Widerstand|Kondensator|Spule
 Wofür steht die Abkürzung LED?|Light Emitting Diode|Low Energy Display|Laser Electric Device|Light Energy Detector
-Was entzieht eine Wärmepumpe ihrer Umgebung?|Wärme|Sauerstoff|Kohlendioxid|Strom
+Woher nimmt eine Wärmepumpe den größten Teil ihrer Heizenergie?|Aus der Umgebung|Aus Erdgas|Aus einer Batterie|Aus Abgasen
 Wem gelang 1903 der erste gesteuerte Motorflug?|Den Brüdern Wright|Otto Lilienthal|Charles Lindbergh|Louis Blériot
 Wovor schützt eine Verzinkung den Stahl?|Vor Rost|Vor Magnetismus|Vor Hitze|Vor Verformung` },
 { id: "computer", name: "Computer", farbe: "#0369a1", fragen: `
@@ -72,18 +72,18 @@ Nach welchem Prinzip arbeitet ein Stack?|Zuletzt hinein, zuerst heraus|Zuerst hi
 Womit fragt man relationale Datenbanken ab?|SQL|HTML|CSS|XML
 Welcher Informatikpionier half im Zweiten Weltkrieg, die Enigma zu knacken?|Alan Turing|Konrad Zuse|John von Neumann|Claude Shannon
 Wer baute 1941 mit der Z3 einen der ersten programmgesteuerten Rechner?|Konrad Zuse|Heinz Nixdorf|Alan Turing|Charles Babbage
-Welches Problem behebt eine Zwei-Faktor-Authentisierung vor allem?|Ein gestohlenes Passwort reicht nicht mehr|Der Rechner wird schneller|Viren werden gelöscht|Werbung wird blockiert
+Wovor schützt eine Zwei-Faktor-Authentisierung vor allem?|Vor Zugriff mit gestohlenem Passwort|Vor Viren in E-Mail-Anhängen|Vor Datenverlust bei defekter Festplatte|Vor Überlastung des Servers
 Was ist Git?|Eine Versionsverwaltung|Ein Betriebssystem|Eine Datenbank|Ein Webbrowser
-Was unterscheidet einen Compiler von einem Interpreter?|Er übersetzt das Programm vor der Ausführung|Er führt Code Zeile für Zeile aus|Er prüft nur Rechtschreibung|Er läuft nur im Browser
+Was unterscheidet einen Compiler von einem Interpreter?|Er übersetzt das Programm vor der Ausführung|Er führt den Code Zeile für Zeile aus|Er kommt ohne Quellcode aus|Er arbeitet nur mit Skriptsprachen
 Welche Zahl folgt binär auf 111?|1000|112|1110|1001
-Was macht asymmetrische Verschlüsselung aus?|Ein öffentlicher und ein privater Schlüssel|Ein gemeinsamer geheimer Schlüssel|Gar kein Schlüssel|Ein Schlüssel nur für Bilder
+Was macht asymmetrische Verschlüsselung aus?|Ein öffentlicher und ein privater Schlüssel|Ein gemeinsamer geheimer Schlüssel|Zwei gleiche geheime Schlüssel|Ein Schlüssel, der jede Minute wechselt
 Wer gilt mit einem Programm für die Analytical Engine als erste Programmiererin?|Ada Lovelace|Grace Hopper|Margaret Hamilton|Hedy Lamarr
 Welches Bildformat ist vektorbasiert?|SVG|JPEG|PNG|BMP
-Was ist ein Schadprogramm, das Dateien verschlüsselt und Lösegeld fordert?|Ransomware|Adware|Firmware|Freeware
+Wie heißt Schadsoftware, die Dateien verschlüsselt und Lösegeld fordert?|Ransomware|Spyware|Adware|Keylogger
 Was beschreibt das Mooresche Gesetz?|Verdopplung der Transistoren etwa alle zwei Jahre|Verdopplung der Akkulaufzeit etwa alle zwei Jahre|Halbierung der Dateigrößen etwa alle zehn Jahre|Verdopplung der Internetnutzer in jedem Jahr
 Wie lang ist eine IPv4-Adresse?|32 Bit|16 Bit|64 Bit|128 Bit
 Welche Programmiersprache wurde nach einer britischen Komikertruppe benannt?|Python|Java|Ruby|Perl
-Was bedeutet Open Source?|Der Quellcode ist frei einsehbar|Die Software läuft nur online|Das Programm hat keine Nutzer|Der Code ist fehlerfrei
+Was zeichnet Open-Source-Software aus?|Ihr Quellcode ist frei einsehbar und nutzbar|Sie läuft nur mit Internetverbindung|Sie speichert keine Nutzerdaten|Sie wird von einer Behörde geprüft
 Wie viele Bit hat ein Byte?|8|4|16|10
 Wer entwickelte am CERN das World Wide Web?|Tim Berners-Lee|Bill Gates|Vint Cerf|Steve Jobs
 Wofür steht die Abkürzung RAM?|Random Access Memory|Read And Modify|Rapid Action Module|Remote Access Machine
@@ -97,7 +97,7 @@ Was legt CSS auf einer Webseite fest?|Das Aussehen|Die Datenbank|Den Servernamen
 { id: "kunst", name: "Kunst", farbe: "#be185d", fragen: `
 Welche Stilrichtung prägte Claude Monet?|Impressionismus|Expressionismus|Kubismus|Barock
 Wer malte die Decke der Sixtinischen Kapelle?|Michelangelo|Raffael|Leonardo da Vinci|Sandro Botticelli
-Zu welcher Stilrichtung gehört Picassos „Les Demoiselles d’Avignon“ als Wegbereiter?|Kubismus|Surrealismus|Romantik|Jugendstil
+Welche Stilrichtung bereitete Picassos „Les Demoiselles d’Avignon“ vor?|Kubismus|Surrealismus|Romantik|Jugendstil
 Wer malte den „Wanderer über dem Nebelmeer“?|Caspar David Friedrich|Carl Spitzweg|Max Liebermann|Adolph Menzel
 Wo wurde das Bauhaus 1919 gegründet?|Weimar|Berlin|München|Köln
 Welche Künstlerin ist für Selbstporträts und das „Blaue Haus“ in Mexiko bekannt?|Frida Kahlo|Georgia O’Keeffe|Tamara de Lempicka|Käthe Kollwitz
@@ -111,7 +111,7 @@ Wer schuf die Skulptur „Der Denker“?|Auguste Rodin|Donatello|Alberto Giacome
 Welche Künstlergruppe gründeten Kandinsky und Marc in München?|Der Blaue Reiter|Die Brücke|De Stijl|Dada
 Welcher Maler setzte seine Bilder aus lauter kleinen Farbpunkten zusammen?|Georges Seurat|Paul Gauguin|Henri Matisse|Édouard Manet
 In welchem Museum hängt Rembrandts „Nachtwache“?|Rijksmuseum|Louvre|Eremitage|Prado
-Wer malte „Die Geburt der Venus“ aus der Muschel?|Sandro Botticelli|Tizian|Giorgione|Raffael
+Wer malte „Die Geburt der Venus“?|Sandro Botticelli|Tizian|Giorgione|Raffael
 Welche Säulenordnung erkennt man an den Blättern am Kapitell?|Korinthische|Dorische|Ionische|Toskanische
 Welcher Künstler verhüllte 1995 mit Jeanne-Claude den Reichstag?|Christo|Joseph Beuys|Gerhard Richter|Anselm Kiefer
 Welche Künstlerin zeigte 2010 im MoMA die Performance „The Artist Is Present“?|Marina Abramović|Yoko Ono|Cindy Sherman|Louise Bourgeois
@@ -143,7 +143,7 @@ Womit begann 1933 formal die Ausschaltung des Reichstags als Gesetzgeber?|Ermäc
 Wer war der letzte Staatschef der Sowjetunion?|Michail Gorbatschow|Boris Jelzin|Leonid Breschnew|Nikita Chruschtschow
 Welche Schrift wurde mit dem Stein von Rosette entziffert?|Hieroglyphen|Keilschrift|Runen|Linear A
 Wer kniete 1970 vor dem Ehrenmal des Warschauer Ghettos?|Willy Brandt|Helmut Schmidt|Konrad Adenauer|Walter Scheel
-Welches Reich eroberte Dschingis Khan?|Das Mongolische Reich|Das Osmanische Reich|Das Persische Reich|Das Khmer-Reich
+Welches Reich gründete Dschingis Khan?|Das Mongolische Reich|Das Osmanische Reich|Das Persische Reich|Das Khmer-Reich
 In welchem Jahr durften Frauen in Deutschland erstmals reichsweit wählen?|1919|1871|1933|1949
 Welche Schlacht verlor Hannibals Karthago 202 v. Chr. gegen Rom?|Zama|Cannae|Marathon|Actium
 In welchem Jahr begann die Französische Revolution?|1789|1776|1815|1848
@@ -155,7 +155,7 @@ Wer erreichte 1492 im Auftrag Spaniens Amerika?|Christoph Kolumbus|Vasco da Gama
 Welche Schlacht besiegelte 1815 Napoleons Ende?|Waterloo|Austerlitz|Leipzig|Borodino
 Wer trieb als Reichskanzler die Sozialversicherung im Kaiserreich voran?|Otto von Bismarck|Gustav Stresemann|Philipp Scheidemann|Bernhard von Bülow
 Was geschah am 17. Juni 1953 in der DDR?|Ein Volksaufstand|Der Bau der Mauer|Die Staatsgründung|Der Beitritt zur UNO
-Welcher Präsident der USA schaffte im Bürgerkrieg die Sklaverei ab?|Abraham Lincoln|George Washington|Thomas Jefferson|Ulysses S. Grant` },
+Welcher US-Präsident erklärte im Bürgerkrieg die Sklaven der Südstaaten für frei?|Abraham Lincoln|Andrew Jackson|Thomas Jefferson|Ulysses S. Grant` },
 { id: "biologie", name: "Biologie", farbe: "#15803d", fragen: `
 Welche Organelle gilt als Kraftwerk der Zelle?|Mitochondrium|Ribosom|Golgi-Apparat|Lysosom
 Welche Base paart sich in der DNA mit Adenin?|Thymin|Guanin|Cytosin|Uracil
@@ -167,7 +167,7 @@ Welches Hormon senkt den Blutzuckerspiegel?|Insulin|Glukagon|Adrenalin|Cortisol
 Wogegen wirken Antibiotika nicht?|Viren|Bakterien|Streptokokken|Salmonellen
 Welcher Teil des Gehirns steuert vor allem Gleichgewicht und Bewegungskoordination?|Kleinhirn|Großhirnrinde|Hypothalamus|Hippocampus
 Welches Vitamin bildet der Körper mithilfe von Sonnenlicht?|Vitamin D|Vitamin C|Vitamin B12|Vitamin K
-Wie heißt die Teilung, bei der Ei- und Samenzellen entstehen?|Meiose|Mitose|Osmose|Symbiose
+Wie heißt die Teilung, bei der Ei- und Samenzellen entstehen?|Meiose|Mitose|Knospung|Zellfusion
 Wie nennt man die Lebensgemeinschaft zum Nutzen beider Partner?|Mutualismus|Parasitismus|Prädation|Konkurrenz
 Welche Inselgruppe inspirierte Darwin zu seiner Evolutionstheorie?|Galápagos|Hawaii|Seychellen|Kanaren
 Welches Tier legt Eier und ist trotzdem ein Säugetier?|Schnabeltier|Känguru|Fledermaus|Faultier
@@ -177,16 +177,16 @@ Welcher Nerv leitet Bildinformationen vom Auge zum Gehirn?|Sehnerv|Vagusnerv|Isc
 Zu welchem Reich gehören Hefen?|Pilze|Pflanzen|Bakterien|Tiere
 Welche Reihenfolge stimmt im Stammbaum der Lebewesen, von klein nach groß?|Gattung, Familie, Ordnung, Klasse|Familie, Gattung, Klasse, Ordnung|Klasse, Gattung, Ordnung, Familie|Ordnung, Gattung, Familie, Klasse
 Welcher Knochen ist der längste im menschlichen Körper?|Oberschenkelknochen|Schienbein|Oberarmknochen|Wadenbein
-Wie viele Herzkammern und Vorhöfe hat das menschliche Herz zusammen?|Vier|Zwei|Drei|Sechs
+Wie viele Innenräume (Kammern und Vorhöfe) hat das menschliche Herz?|Vier|Zwei|Drei|Sechs
 Wo im Körper entsteht die Gallenflüssigkeit?|In der Leber|In der Gallenblase|In der Bauchspeicheldrüse|Im Magen
 Welches Gas nehmen Pflanzen bei der Fotosynthese auf?|Kohlendioxid|Sauerstoff|Stickstoff|Methan
 Wie heißt der grüne Blattfarbstoff?|Chlorophyll|Carotin|Hämoglobin|Melanin
 Welches Organ filtert das Blut und bildet Urin?|Niere|Milz|Lunge|Leber
-Woraus sind Proteine aufgebaut?|Aminosäuren|Fettsäuren|Einfachzuckern|Nukleotiden
+Woraus sind Proteine aufgebaut?|Aus Aminosäuren|Aus Fettsäuren|Aus Einfachzuckern|Aus Nukleotiden
 Welche Tiergruppe hat acht Beine?|Spinnentiere|Insekten|Krebstiere|Tausendfüßer
-Wie heißt der Wechsel vom Raupen- zum Schmetterlingsstadium?|Metamorphose|Mutation|Mimikry|Mauser
+Wie heißt die Verwandlung der Raupe zum Schmetterling?|Metamorphose|Mutation|Mimikry|Mauser
 Welche Krankheit überträgt die Anophelesmücke?|Malaria|Tetanus|Borreliose|Tollwut
-Welches Tier ist das größte, das je auf der Erde lebte?|Blauwal|Argentinosaurus|Afrikanischer Elefant|Walhai` },
+Welches Tier gilt als das schwerste, das je gelebt hat?|Blauwal|Argentinosaurus|Afrikanischer Elefant|Walhai` },
 { id: "geografie", name: "Geografie", farbe: "#0f766e", fragen: `
 Was ist die Hauptstadt der Türkei?|Ankara|Istanbul|Izmir|Antalya
 Welche Meerenge trennt Europa und Afrika?|Straße von Gibraltar|Bosporus|Ärmelkanal|Straße von Hormus
@@ -207,7 +207,7 @@ Warum entstehen Jahreszeiten?|Die Erdachse ist geneigt|Der Abstand zur Sonne sch
 Zu welchem Staat gehört Grönland?|Dänemark|Norwegen|Island|Kanada
 Welches Bundesland hat die meisten Nachbarbundesländer?|Niedersachsen|Hessen|Bayern|Thüringen
 Welche Stadt liegt auf zwei Kontinenten?|Istanbul|Kairo|Moskau|Athen
-Wie heißt der Feuerring aus Vulkanen und Erdbebengebieten rund um einen Ozean?|Pazifischer Feuerring|Atlantischer Rücken|Afrikanischer Graben|Indischer Bogen
+Um welchen Ozean zieht sich der sogenannte Feuerring aus Vulkanen und Erdbebengebieten?|Pazifik|Atlantik|Indischer Ozean|Arktischer Ozean
 Was ist die Hauptstadt von Australien?|Canberra|Sydney|Melbourne|Perth
 Welche Stadt liegt am Tiber?|Rom|Mailand|Neapel|Turin
 Welches Land ist nach Fläche das größte der Erde?|Russland|Kanada|China|USA
@@ -233,7 +233,7 @@ Zu welcher Gruppe gehört das Saxofon?|Holzblasinstrumente|Blechblasinstrumente|
 Was bedeutet „allegro“?|Schnell und munter|Langsam und getragen|Sehr leise|Immer lauter werdend
 Welche Elektropop-Band aus Düsseldorf veröffentlichte „Autobahn“?|Kraftwerk|Tangerine Dream|Rammstein|Die Toten Hosen
 Von wem stammen die „Brandenburgischen Konzerte“?|Johann Sebastian Bach|Georg Friedrich Händel|Georg Philipp Telemann|Joseph Haydn
-Welcher Sänger von Nirvana starb 1994?|Kurt Cobain|Chris Cornell|Eddie Vedder|Layne Staley
+Wie hieß der Sänger von Nirvana?|Kurt Cobain|Chris Cornell|Eddie Vedder|Layne Staley
 Welche Stadt gilt als Geburtsort des Techno?|Detroit|Berlin|Chicago|London
 Wie heißt ein Musikstück für vier Instrumente?|Quartett|Quintett|Trio|Oktett
 Welcher Komponist schrieb das Ballett „Schwanensee“?|Pjotr Tschaikowsky|Igor Strawinsky|Sergei Prokofjew|Modest Mussorgski
@@ -255,7 +255,7 @@ Welcher deutsche Stummfilm von 1927 zeigt eine riesige Zukunftsstadt?|Metropolis
 Wie heißt der Chemielehrer aus „Breaking Bad“?|Walter White|Saul Goodman|Jesse Pinkman|Hank Schrader
 Wer drehte „Psycho“ und „Die Vögel“?|Alfred Hitchcock|Orson Welles|Billy Wilder|Stanley Kubrick
 Welcher Film gewann 2020 als erster nicht englischsprachiger den Oscar als bester Film?|Parasite|Roma|Tiger and Dragon|Amour
-Was darf man über den „Fight Club“ nicht?|Darüber sprechen|Dort Schuhe tragen|Früher gehen|Zweimal kämpfen
+Wie lautet die erste Regel des „Fight Club“?|Man spricht nicht darüber|Man trägt keine Schuhe|Man kämpft nur nachts|Man kämpft nie zweimal
 Wer komponierte die Musik zu „Star Wars“ und „Der weiße Hai“?|John Williams|Hans Zimmer|Ennio Morricone|Danny Elfman
 Welche Familie kämpft in „Game of Thrones“ unter dem Zeichen des Schattenwolfs?|Stark|Lennister|Baratheon|Targaryen
 Woran erkennen die Figuren in „Inception“, ob sie träumen?|An einem Totem|An einem Tattoo|An einem Codewort|An einer Armbanduhr
@@ -273,10 +273,10 @@ Wie heißt die Firma in „The Office“ (USA)?|Dunder Mifflin|Initech|Wernham H
 Welcher Film von James Cameron spielt auf dem Mond Pandora?|Avatar|Aliens|The Abyss|Terminator
 Wie heißt das Café in der Serie „Friends“?|Central Perk|MacLaren’s|Monk’s Café|Café Nervosa
 Wer spielte Forrest Gump?|Tom Hanks|Kevin Costner|Robin Williams|Bill Murray
-Welcher Schauspieler sagte als Terminator „I’ll be back“?|Arnold Schwarzenegger|Sylvester Stallone|Bruce Willis|Dolph Lundgren
+Welcher Schauspieler sagt in „Terminator“ den Satz „I’ll be back“?|Arnold Schwarzenegger|Sylvester Stallone|Bruce Willis|Dolph Lundgren
 In welchem Film sieht ein Junge tote Menschen?|The Sixth Sense|The Others|Das Omen|Poltergeist
-Wer führte Regie bei „Der Herr der Ringe“?|Peter Jackson|Guillermo del Toro|Ridley Scott|Sam Raimi
-Wie heißt der Vater von Luke Skywalker?|Anakin Skywalker|Obi-Wan Kenobi|Han Solo|Qui-Gon Jinn
+Wer führte Regie bei der Filmtrilogie „Der Herr der Ringe“?|Peter Jackson|Guillermo del Toro|Ridley Scott|Sam Raimi
+Wer steckt in „Star Wars“ unter der Maske von Darth Vader?|Anakin Skywalker|Obi-Wan Kenobi|Han Solo|Qui-Gon Jinn
 Welche Pille nimmt Neo in „Matrix“?|Die rote|Die blaue|Die grüne|Die weiße
 In welcher Stadt leben „Die Simpsons“?|Springfield|South Park|Quahog|Shelbyville
 Wer führte Regie bei „Schindlers Liste“?|Steven Spielberg|Roman Polański|Clint Eastwood|Oliver Stone` },
@@ -320,15 +320,15 @@ Welcher Roman von Thomas Mann erzählt vom Verfall einer Lübecker Kaufmannsfami
 Wer schrieb „Schuld und Sühne“?|Fjodor Dostojewski|Leo Tolstoi|Anton Tschechow|Nikolai Gogol
 Welches Stück von Lessing enthält die Ringparabel?|Nathan der Weise|Emilia Galotti|Minna von Barnhelm|Miss Sara Sampson
 Wer ist der Autor der „Göttlichen Komödie“?|Dante Alighieri|Giovanni Boccaccio|Francesco Petrarca|Niccolò Machiavelli
-Welche Irrfahrt beschreibt Homer nach dem Krieg um Troja?|Die Odyssee|Die Aeneis|Die Ilias|Die Argonautika
+Welches Epos von Homer erzählt von der Heimreise nach dem Trojanischen Krieg?|Odyssee|Ilias|Aeneis|Argonautika
 Wer schrieb „Stolz und Vorurteil“?|Jane Austen|Emily Brontë|Virginia Woolf|Mary Shelley
 Wer schuf „Frankenstein“?|Mary Shelley|Bram Stoker|Edgar Allan Poe|Robert Louis Stevenson
-Welches Theater prägte Bertolt Brecht?|Episches Theater|Absurdes Theater|Naturalistisches Theater|Commedia dell’arte
+Welche Form des Theaters prägte Bertolt Brecht?|Episches Theater|Absurdes Theater|Naturalistisches Theater|Commedia dell’arte
 Was ist ein Sonett?|Ein Gedicht mit 14 Versen|Ein Gedicht mit 17 Silben|Ein Drama in fünf Akten|Ein Roman in Briefen
 Wer schrieb „Der Fremde“?|Albert Camus|Jean-Paul Sartre|Marcel Proust|Samuel Beckett
 Wer schrieb „Hundert Jahre Einsamkeit“?|Gabriel García Márquez|Isabel Allende|Mario Vargas Llosa|Jorge Luis Borges
 Welche Figur kämpft bei Cervantes gegen Windmühlen?|Don Quijote|Sancho Panza|Don Juan|Gil Blas
-Welche Form hat „Die Leiden des jungen Werthers“?|Briefroman|Versepos|Novelle|Tagebuchdrama
+Welche Form hat „Die Leiden des jungen Werthers“?|Briefroman|Versepos|Novelle|Tragödie
 Welches Stilmittel steckt in „Der Himmel weint“?|Personifikation|Alliteration|Anapher|Ironie
 Wer schrieb „Homo faber“?|Max Frisch|Friedrich Dürrenmatt|Peter Handke|Hermann Hesse
 Welcher Dichter schrieb „Der Panther“?|Rainer Maria Rilke|Paul Celan|Gottfried Benn|Joseph von Eichendorff
@@ -336,7 +336,7 @@ Wer schrieb „Faust“?|Johann Wolfgang von Goethe|Friedrich Schiller|Heinrich 
 Wer schrieb „1984“?|George Orwell|Aldous Huxley|H. G. Wells|Anthony Burgess
 Wie heißt Harry Potters Eule?|Hedwig|Errol|Pigwidgeon|Fawkes
 Wer schrieb „Effi Briest“?|Theodor Fontane|Theodor Storm|Gottfried Keller|Thomas Mann
-In was verwandelt sich Gregor Samsa bei Kafka?|In ein Ungeziefer|In einen Affen|In einen Vogel|In einen Stein
+Was wird aus Gregor Samsa in Kafkas „Die Verwandlung“?|Ein Ungeziefer|Ein Affe|Ein Vogel|Ein Hund
 Wer schrieb „Krieg und Frieden“?|Leo Tolstoi|Fjodor Dostojewski|Iwan Turgenjew|Alexander Puschkin
 Aus welchem Stück stammt „Sein oder Nichtsein“?|Hamlet|Macbeth|König Lear|Othello
 Wer schrieb „Der alte Mann und das Meer“?|Ernest Hemingway|John Steinbeck|William Faulkner|Herman Melville
@@ -390,7 +390,7 @@ Wie heißt der größte Vulkan auf dem Mars?|Olympus Mons|Mauna Kea|Valles Marin
 Wer war 1978 der erste Deutsche im All?|Sigmund Jähn|Ulf Merbold|Ulrich Walter|Thomas Reiter
 Welches Weltraumteleskop startete Weihnachten 2021?|James Webb|Hubble|Kepler|Spitzer
 Wann gibt es eine Sonnenfinsternis?|Bei Neumond|Bei Vollmond|Bei Halbmond|Unabhängig von der Mondphase
-Welcher Planet dreht sich fast liegend um die Sonne?|Uranus|Neptun|Saturn|Mars
+Bei welchem Planeten ist die Drehachse so stark gekippt, dass er fast auf der Seite liegt?|Uranus|Neptun|Saturn|Mars
 Wer entdeckte 1610 die vier größten Jupitermonde?|Galileo Galilei|Isaac Newton|Christiaan Huygens|Edmond Halley
 Was untersuchte die Mission Rosetta?|Einen Kometen|Den Merkur|Die Sonne|Einen Saturnmond
 Wie lange dauert ein Umlauf der ISS um die Erde ungefähr?|90 Minuten|24 Stunden|12 Stunden|10 Minuten
@@ -403,7 +403,7 @@ Welcher Planet ist der heißeste im Sonnensystem?|Venus|Merkur|Mars|Jupiter
 Woraus besteht die Sonne vor allem?|Wasserstoff und Helium|Sauerstoff und Eisen|Stickstoff und Kohlenstoff|Lava und Gestein
 Wie lange braucht Sonnenlicht ungefähr bis zur Erde?|8 Minuten|8 Sekunden|80 Minuten|8 Stunden
 Wie heißt der Satellit, der 1957 als erster die Erde umkreiste?|Sputnik 1|Explorer 1|Wostok 1|Luna 2
-Warum erscheint der Mars rot?|Eisenoxid im Staub|Glühende Lava|Rote Algen|Reflexion des Jupiter` },
+Warum erscheint der Mars rot?|Eisenoxid im Staub|Glühende Lava|Schwefel in der Luft|Kupfer im Gestein` },
 { id: "spiele", name: "Videospiele", farbe: "#6d28d9", fragen: `
 Wie heißt der Hexer aus „The Witcher“?|Geralt von Riva|Vesemir|Rittersporn|Letho
 In welcher fiktiven Stadt spielt „GTA V“?|Los Santos|Liberty City|Vice City|San Fierro
@@ -418,7 +418,7 @@ Was bedeutet NPC?|Non-Player Character|New Player Center|Next Playable Chapter|N
 Welches Spiel begann als Mod für „Warcraft III“ und prägte das MOBA-Genre?|Defense of the Ancients|Counter-Strike|Smite|Heroes of Newerth
 Wie heißt der Schauplatz von „The Elder Scrolls V“?|Himmelsrand|Morrowind|Cyrodiil|Hochfels
 Welche drei Starter gab es in Pokémon Rot und Blau?|Bisasam, Glumanda, Schiggy|Endivie, Feurigel, Karnimani|Geckarbor, Flemmli, Hydropi|Pikachu, Evoli, Mauzi
-Welche Reihe erzählt vom Kampf der Assassinen gegen die Templer?|Assassin’s Creed|Prince of Persia|Dishonored|Hitman
+In welcher Spielreihe sind Altaïr und Ezio Auditore die Helden?|Assassin’s Creed|Prince of Persia|Dishonored|Hitman
 Welcher Held schleicht sich durch „Metal Gear Solid“?|Solid Snake|Sam Fisher|Agent 47|Leon Kennedy
 Welche Firma betreibt die Spieleplattform Steam?|Valve|Epic Games|Ubisoft|Electronic Arts
 Wie heißt der Bauernhof-Hit von Einzelentwickler ConcernedApe?|Stardew Valley|Harvest Moon|Animal Crossing|Farmville
@@ -436,17 +436,17 @@ Welcher wissenschaftliche Held kämpft in „Half-Life“ mit der Brechstange?|G
 Welches Pokémon trägt die Nummer 25?|Pikachu|Raichu|Mauzi|Glurak
 In welchem Spiel entlarvt man an Bord eines Raumschiffs die Verräter?|Among Us|Fall Guys|Dead Space|Astroneer` },
 { id: "erotik", name: "Erotik", farbe: "#9f1239", fragen: `
-Welche griechische Gottheit gab der Erotik ihren Namen?|Eros|Dionysos|Hermes|Apollon
+Wie heißt der griechische Liebesgott, den die Römer Amor nannten?|Eros|Dionysos|Hermes|Apollon
 Aus welchem Land stammt das „Kamasutra“?|Indien|Japan|Persien|China
 Wer veröffentlichte 1948 und 1953 berühmte Reports über das Sexualverhalten?|Alfred Kinsey|Sigmund Freud|Oswalt Kolle|Wilhelm Reich
-Nach welchem Autor ist der Sadismus benannt?|Marquis de Sade|Giacomo Casanova|Leopold von Sacher-Masoch|Honoré de Balzac
+Welches Werk stammt vom Marquis de Sade?|Die 120 Tage von Sodom|Gefährliche Liebschaften|Venus im Pelz|Fanny Hill
 Welcher Venezianer wurde durch die Memoiren seiner Liebschaften berühmt?|Giacomo Casanova|Marco Polo|Antonio Vivaldi|Tizian
 Wer schrieb „Lady Chatterleys Liebhaber“?|D. H. Lawrence|Henry Miller|James Joyce|Oscar Wilde
 Welches Hormon heißt umgangssprachlich Kuschelhormon?|Oxytocin|Adrenalin|Melatonin|Insulin
 Wann kam die Antibabypille in der Bundesrepublik auf den Markt?|1961|1949|1975|1983
 Welche Verhütungsmethode schützt auch vor vielen sexuell übertragbaren Infektionen?|Kondom|Pille|Hormonspirale|Verhütungsring
 Wer gründete 1953 den „Playboy“?|Hugh Hefner|Larry Flynt|Bob Guccione|Helmut Newton
-Welche Unternehmerin eröffnete 1962 in Flensburg den ersten Sexshop der Welt?|Beate Uhse|Alice Schwarzer|Dolly Buster|Jil Sander
+Welche Unternehmerin eröffnete 1962 in Flensburg den Laden, der als erster Sexshop der Welt gilt?|Beate Uhse|Alice Schwarzer|Dolly Buster|Jil Sander
 Welches Hormon steuert bei allen Geschlechtern die Libido maßgeblich mit?|Testosteron|Thyroxin|Insulin|Melatonin
 Wer schrieb „Fifty Shades of Grey“?|E. L. James|Stephenie Meyer|Anaïs Nin|Charlotte Roche
 Wer gründete 1919 in Berlin das Institut für Sexualwissenschaft?|Magnus Hirschfeld|Sigmund Freud|Alfred Kinsey|Wilhelm Reich
@@ -455,19 +455,19 @@ Wie heißen japanische Holzschnitte mit erotischen Motiven?|Shunga|Haiku|Origami
 Welcher Tanz aus Buenos Aires galt anfangs als anrüchig?|Tango|Walzer|Flamenco|Foxtrott
 Welcher Wirkstoff steckt in Viagra?|Sildenafil|Ibuprofen|Metformin|Loratadin
 Welcher Film von 1992 machte Sharon Stone durch eine Verhörszene berühmt?|Basic Instinct|Eyes Wide Shut|9½ Wochen|Eine verhängnisvolle Affäre
-Wofür steht das „S“ in der Abkürzung STI?|Sexuell|Seltene|Spontan|Systemisch
+Wofür steht das „S“ in der Abkürzung STI?|Sexuell|Selten|Spontan|Systemisch
 Welche römische Göttin steht für Liebe und Schönheit?|Venus|Juno|Minerva|Diana
 Was bezeichnet der Begriff Libido?|Das sexuelle Verlangen|Die Fruchtbarkeit|Die Treue|Die Eifersucht
 Wofür steht das „B“ in LGBTQ?|Bisexuell|Binär|Beziehungsoffen|Biologisch
 Wie nennt man eine Beziehung mit mehreren Liebespartnern und Wissen aller?|Polyamorie|Monogamie|Platonische Liebe|Fernbeziehung
-Nach wem ist der Masochismus benannt?|Leopold von Sacher-Masoch|Marquis de Sade|Richard von Krafft-Ebing|Arthur Schnitzler
+Wer schrieb die Novelle „Venus im Pelz“?|Leopold von Sacher-Masoch|Marquis de Sade|Frank Wedekind|Arthur Schnitzler
 Welche Körperstelle gilt als Zentrum der weiblichen Lust und besitzt Tausende Nervenenden?|Klitoris|Eierstock|Gebärmutter|Eileiter
 Wer führte Regie bei „Eyes Wide Shut“?|Stanley Kubrick|David Lynch|Lars von Trier|Adrian Lyne
 Welches Lebensmittel aus dem Meer gilt als klassisches Aphrodisiakum?|Austern|Seetang|Thunfisch|Garnelen
 Welcher Pariser Club mit roter Windmühle wurde durch den Cancan berühmt?|Moulin Rouge|Le Chat Noir|Folies Bergère|Crazy Horse
 Was bedeutet das Kürzel „FSK 18“ auf einem Film?|Keine Jugendfreigabe|Ab 18 Uhr zu sehen|18 Szenen gekürzt|Freigabe nur im Kino` },
 { id: "wirtschaft", name: "Wirtschaft", farbe: "#1d5c4f", fragen: `
-Was misst das Bruttoinlandsprodukt?|Wert aller im Land produzierten Endprodukte|Summe aller Steuereinnahmen im Land|Wert aller Exporte im Land|Summe aller Löhne im Land
+Was misst das Bruttoinlandsprodukt?|Wert der im Land erzeugten Güter und Dienste|Summe der Steuereinnahmen eines Landes|Wert aller Exporte eines Landes|Summe aller Ersparnisse im Land
 Was bedeutet Inflation?|Das Preisniveau steigt|Die Löhne sinken|Die Börse schließt|Die Exporte steigen
 Wie heißt der wichtigste deutsche Aktienindex?|DAX|Dow Jones|Nikkei|FTSE
 Welche Institution legt die Leitzinsen im Euroraum fest?|Europäische Zentralbank|Europäische Kommission|Deutsche Bundesbank|Internationaler Währungsfonds
@@ -484,17 +484,17 @@ Wie hoch ist der reguläre Mehrwertsteuersatz in Deutschland?|19 %|7 %|16 %|21 %
 Welcher Politiker gilt als Vater des deutschen Wirtschaftswunders?|Ludwig Erhard|Willy Brandt|Walter Scheel|Kurt Georg Kiesinger
 Wie heißt das Wirtschaftssystem der Bundesrepublik?|Soziale Marktwirtschaft|Zentralverwaltungswirtschaft|Freie Tauschwirtschaft|Staatskapitalismus
 An welcher Straße begann 1929 der Börsencrash vor der Weltwirtschaftskrise?|Wall Street|Fleet Street|Lombard Street|Bond Street
-Welche Bank löste 2008 mit ihrer Pleite die Zuspitzung der Finanzkrise aus?|Lehman Brothers|Goldman Sachs|JPMorgan Chase|Credit Suisse
-Was bezeichnet das Wort „Bullenmarkt“ an der Börse?|Steigende Kurse|Fallende Kurse|Handel mit Vieh|Geschlossene Börse
+Welche US-Bank ging im September 2008 pleite und verschärfte die Finanzkrise?|Lehman Brothers|Goldman Sachs|JPMorgan Chase|Morgan Stanley
+Was ist an der Börse ein Bullenmarkt?|Eine Phase steigender Kurse|Eine Phase fallender Kurse|Ein Markt für Rohstoffe|Eine Phase ohne Handel
 Was sind Opportunitätskosten?|Entgangener Nutzen der besten Alternative|Kosten für verspätete Zahlung|Gebühren beim Aktienkauf|Kosten für Werbung
 Was ist ein ETF?|Ein börsengehandelter Fonds|Eine europäische Steuer|Ein staatlicher Kredit|Eine Kryptowährung
 Was bedeutet Insolvenz?|Zahlungsunfähigkeit|Übernahme durch den Staat|Verkauf an der Börse|Streik der Belegschaft
-Wer vertritt die Beschäftigten innerhalb eines Betriebs?|Betriebsrat|Aufsichtsamt|Handelskammer|Vorstand
-Was zeigt die Bilanz eines Unternehmens?|Vermögen und Kapital an einem Stichtag|Die Anwesenheit der Mitarbeiter|Den Umsatz pro Kunde|Die Preise der Konkurrenz
-Welche Organisation regelt den Welthandel mit Sitz in Genf?|WTO|OPEC|NATO|WHO
-Was fördert und verkauft die OPEC gemeinsam abgestimmt?|Erdöl|Kohle|Gold|Kaffee
-Wie nennt man eine Steuer mit höherem Satz bei höherem Einkommen?|Progressiv|Regressiv|Pauschal|Indirekt
-Was beschreibt der Zinseszins?|Zinsen werden selbst wieder verzinst|Zinsen werden halbiert|Zinsen zahlt der Staat|Zinsen gelten nur ein Jahr
+Wer vertritt die Beschäftigten innerhalb eines Betriebs?|Betriebsrat|Vorstand|Handelskammer|Gewerbeaufsicht
+Was zeigt die Bilanz eines Unternehmens?|Vermögen und Kapital an einem Stichtag|Ein- und Auszahlungen eines Monats|Umsatz pro Kunde und Jahr|Geplante Ausgaben des nächsten Jahres
+Welche Organisation mit Sitz in Genf regelt den Welthandel?|WTO|Weltbank|IWF|OECD
+Bei welchem Rohstoff stimmen sich die Länder der OPEC ab?|Erdöl|Kohle|Gold|Kaffee
+Wie heißt ein Steuersystem, bei dem der Satz mit dem Einkommen steigt?|Progressiv|Regressiv|Proportional|Pauschal
+Nach wie vielen Jahren hat sich Geld bei 7 % Zinseszins ungefähr verdoppelt?|Nach 10|Nach 5|Nach 15|Nach 20
 Was beschreibt der Break-even-Point?|Erlöse decken genau die Kosten|Der Kurs erreicht sein Jahrestief|Die Firma geht an die Börse|Der Kredit ist doppelt verzinst
 Welche Analyse stellt Stärken, Schwächen, Chancen und Risiken gegenüber?|SWOT-Analyse|ABC-Analyse|Bilanzanalyse|Break-even-Analyse` },
 ].map(k => ({ ...k, fragen: k.fragen.trim().split("\n").map(z => { const [f, ...a] = z.split("|"); return { f, a }; }) }));
@@ -514,7 +514,7 @@ Wie viele Mitgliedstaaten haben die Vereinten Nationen?|193|Staaten
 Wie viele Stufen führen auf den Südturm des Kölner Doms?|533|Stufen
 Wie hoch ist der Kölner Dom?|157|Meter
 Wie hoch ist der Berliner Fernsehturm?|368|Meter
-Wie lang war die Berliner Mauer rund um West-Berlin?|155|Kilometer
+Wie lang war die Berliner Mauer rund um West-Berlin ungefähr?|155|Kilometer
 In welchem Jahr wurde der Suezkanal eröffnet?|1869|Jahr
 In welchem Jahr entdeckte Wilhelm Conrad Röntgen die nach ihm benannten Strahlen?|1895|Jahr
 Wie viele Minuten hat eine Woche?|10080|Minuten
@@ -522,7 +522,7 @@ Wie viele Sekunden hat ein Tag?|86400|Sekunden
 Wie lang ist der Nil ungefähr?|6650|Kilometer
 Wie tief ist der Marianengraben an seiner tiefsten Stelle ungefähr?|10935|Meter
 Wie schwer ist das Gehirn eines Erwachsenen im Schnitt ungefähr?|1400|Gramm
-Wie viele Karten hat das klassische UNO-Spiel?|108|Karten
+Wie viele Tasten hat ein normales Klavier?|88|Tasten
 Wie viele Spielsteine hat das deutsche Scrabble?|102|Steine
 Wie viele Meter hat ein Marathon genau?|42195|Meter
 Wie lang war die Titanic?|269|Meter
@@ -569,15 +569,15 @@ In welchem Jahr erschien die erste Ausgabe des „Playboy“?|1953|Jahr
 
 // Schwere Fragen an der Barriere vor dem Ziel, gleiches Format wie oben
 const BARRIERE = { id: "barriere", name: "Barriere", farbe: "#8c1a24", fragen: `
-Welcher Satz begrenzt jedes widerspruchsfreie, hinreichend starke formale System?|Gödelscher Unvollständigkeitssatz|Satz des Euklid|Fermats letzter Satz|Satz von Bayes
-Welche Schlacht beendete 1453 das Byzantinische Reich?|Fall von Konstantinopel|Schlacht bei Manzikert|Schlacht bei Lepanto|Schlacht auf dem Amselfeld
+Welcher Satz zeigt, dass starke formale Systeme nie alle wahren Aussagen beweisen können?|Gödelscher Unvollständigkeitssatz|Hauptsatz der Analysis|Fermats letzter Satz|Satz von Bayes
+Welches Ereignis beendete 1453 das Byzantinische Reich?|Fall von Konstantinopel|Schlacht bei Manzikert|Schlacht bei Lepanto|Schlacht auf dem Amselfeld
 Welcher Philosoph schrieb die „Kritik der reinen Vernunft“?|Immanuel Kant|Georg W. F. Hegel|Arthur Schopenhauer|Gottfried W. Leibniz
 Welches Enzym schreibt in Retroviren RNA in DNA um?|Reverse Transkriptase|RNA-Polymerase|Ligase|Helikase
 Wie heißt die Hauptstadt von Kasachstan heute?|Astana|Almaty|Taschkent|Bischkek
 Welches Teilchen wurde 2012 am CERN nachgewiesen?|Higgs-Boson|Neutrino|Positron|Top-Quark
 Wer schrieb „Ulysses“?|James Joyce|Marcel Proust|T. S. Eliot|Ezra Pound
 Welche Laufzeit hat Mergesort im schlechtesten Fall?|O(n log n)|O(n²)|O(n)|O(log n)
-Welcher Vertrag gründete 1957 die Europäische Wirtschaftsgemeinschaft?|Römische Verträge|Vertrag von Maastricht|Vertrag von Lissabon|Schengener Abkommen
+Welches Vertragswerk gründete 1957 die Europäische Wirtschaftsgemeinschaft?|Römische Verträge|Vertrag von Maastricht|Vertrag von Lissabon|Schengener Abkommen
 Welcher Maler schuf „Der Garten der Lüste“?|Hieronymus Bosch|Pieter Bruegel der Ältere|Jan van Eyck|Matthias Grünewald
 Welches Element hat das Symbol W?|Wolfram|Wismut|Vanadium|Wasserstoff
 Welcher Hirnnerv ist der zehnte?|Nervus vagus|Nervus opticus|Nervus facialis|Nervus trigeminus
@@ -597,14 +597,14 @@ Welcher römische Kaiser ließ den Wall in Nordengland bauen?|Hadrian|Trajan|Aug
 Wer gilt als Begründer der Psychoanalyse?|Sigmund Freud|Carl Gustav Jung|Alfred Adler|Wilhelm Wundt
 Welches Volk baute Angkor Wat?|Khmer|Cham|Thai|Birmanen
 Wie heißt die Oberfläche mit nur einer Seite?|Möbiusband|Torus|Hyperboloid|Tetraeder
-Welcher Staat hat die meisten Pyramiden der Welt?|Sudan|Ägypten|Mexiko|Peru
+In welchem Staat stehen die meisten antiken Pyramiden?|Sudan|Ägypten|Mexiko|Peru
 Welches Schiff brachte Charles Darwin um die Welt?|HMS Beagle|HMS Endeavour|HMS Victory|HMS Bounty
 Welcher Architekt entwarf das Guggenheim-Museum in Bilbao?|Frank Gehry|Norman Foster|Zaha Hadid|Renzo Piano
 Welche Schicht der Atmosphäre enthält den Großteil des Ozons?|Stratosphäre|Troposphäre|Mesosphäre|Thermosphäre
 Welcher Friede beendete 1918 den Krieg zwischen Russland und den Mittelmächten?|Brest-Litowsk|Versailles|Trianon|Sèvres
 Welche Oper von Verdi spielt im alten Ägypten?|Aida|Nabucco|Otello|Rigoletto
-Welches Metall hat den höchsten Schmelzpunkt?|Wolfram|Platin|Titan|Eisen
-Wer formulierte den kategorischen Imperativ?|Immanuel Kant|Friedrich Nietzsche|Jean-Jacques Rousseau|David Hume
+Welches Element hat die Ordnungszahl 79?|Gold|Silber|Platin|Blei
+Von welchem Philosophen stammt „Ich denke, also bin ich“?|René Descartes|Baruch de Spinoza|John Locke|Blaise Pascal
 Welche Zellen des Immunsystems bilden Antikörper?|Plasmazellen|T-Killerzellen|Makrophagen|Thrombozyten
 In welcher Stadt tagte 1814 und 1815 der Kongress zur Neuordnung Europas?|Wien|Paris|Berlin|London
 Welcher Mathematiker bewies 1994 Fermats letzten Satz?|Andrew Wiles|Grigori Perelman|Terence Tao|John Nash
