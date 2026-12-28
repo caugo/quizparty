@@ -1,5 +1,5 @@
 // Spielbrett: Weg, Inseln, Figuren und Kamera.
-const FARBEN = ["#b9252f", "#4a3fb5"];
+const FARBEN = ["#b9252f", "#4a3fb5", "#0b7f74", "#c96a0b"];
 const Brett = (() => {
   const svg = document.getElementById("board");
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)");
@@ -314,31 +314,35 @@ const Brett = (() => {
 
   // Figuren und Kamera
   const pawns = svg.querySelector("#pawns");
-  let orte = [0, 0], figs = [0, 1], cam = null, karte = false, fokus = 0, lauf = 0, aktiv = false;
+  let orte = [0, 0], figs = [0, 1], fehlen = [], cam = null, karte = false, fokus = 0, lauf = 0, aktiv = false;
   const ort = p => { const i = Math.min(ZIEL - 1, Math.floor(p)), t = p - i, a = punkte[i], b = punkte[i + 1]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * 26]; };
   const zeichne = () => {
-    const nah = Math.abs(orte[0] - orte[1]) < 1;
-    const teile = orte.map((p, i) => { const [x, y] = ort(p); return { id: "pawn" + i, x: x + (nah ? (i ? 27 : -27) : 0), y: y + 7 }; });
+    // Wer auf demselben Feld steht, rückt nebeneinander
+    const teile = orte.map((p, i) => { const [x, y] = ort(p), gruppe = orte.map((_, k) => k).filter(k => k === i || (!fehlen[k] && Math.abs(orte[k] - p) < 1)); return { id: "pawn" + i, x: x + (gruppe.indexOf(i) - (gruppe.length - 1) / 2) * [54, 54, 54, 46, 40][gruppe.length], y: y + 7 }; });
     tiere.forEach((t, n) => {
       if (t.wer < 0) { const [x, y] = plaetze[t.feld]; return teile.push({ id: "tier" + n, x, y }); }
       const weit = 1.4 + tiere.slice(0, n).filter(v => v.wer === t.wer).length * 1.1, p = orte[t.wer], [x, y] = ort(Math.max(0, p - weit));
-      teile.push({ id: "tier" + n, x: p < weit ? x + (t.wer ? 1 : -1) * 50 * weit : x, y: y + 4 });
+      teile.push({ id: "tier" + n, x: p < weit ? x + (t.wer % 2 ? 1 : -1) * 50 * weit : x, y: y + 4 });
     });
     teile.sort((a, b) => a.y - b.y || (a.id > b.id ? 1 : -1));
     teile.forEach((t, n) => { const g = pawns.querySelector("#" + t.id); if (!g) return; g.setAttribute("transform", `translate(${r1(t.x)} ${r1(t.y)})`); if (pawns.children[n] !== g) pawns.insertBefore(g, pawns.children[n] ?? null); });
   };
+  const versteckt = w => { fehlen = w; orte.forEach((_, i) => { const g = pawns.querySelector("#pawn" + i); if (g) g.style.display = fehlen[i] ? "none" : ""; }); zeichne(); };   // wer nicht mehr mitspielt
   const setTor = offen => { svg.querySelector("#torGitter").style.display = offen ? "none" : ""; };
   // Schild mit dem Futter über dem Laden, solange der Begleiter noch hungrig ist
   const schilder = () => { svg.querySelector("#schilder").innerHTML = tiere.map((t, n) => { if (t.wer >= 0 || t.weg) return ""; const l = LAEDEN.findIndex(x => x[0] === t.laden), [x, y] = staende[l], neben = tiere.some((v, m) => m !== n && v.wer < 0 && !v.weg && v.laden === t.laden) ? (n ? 21 : -21) : 0;
     return `<g transform="translate(${r1(x + neben)} ${r1(y - 92)})"><path d="M-5 14 0 22 5 14H10Q19 14 19 5V-11Q19-20 10-20H-10Q-19-20-19-11V5Q-19 14-10 14Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-12 -15)" fill="none" stroke="${BEGLEITER[n].futter.farbe}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${BEGLEITER[n].futter.bild}"/></g></g>`; }).join(""); };
   const setTiere = t => { tiere = t; TIERE.forEach((_, n) => { const g = pawns.querySelector("#tier" + n); g.style.display = t[n] ? "" : "none"; g.querySelector(".hunger").style.display = t[n]?.wer < 0 ? "" : "none"; }); schilder(); zeichne(); };
-  const setFiguren = f => { figs = f; pawns.innerHTML = f.map((n, i) => `<g id="pawn${i}"><ellipse cx="8" cy="3" rx="32" ry="11" fill="#1c1408" opacity=".4"/><ellipse rx="29" ry="10" fill="${FARBEN[i]}" stroke="#e3b75a" stroke-width="3"/><g transform="translate(0 2)scale(.92)">${figur(n, i)}</g></g>`).join("") + TIERE.map((t, n) => `<g id="tier${n}"><ellipse cx="6" cy="0" rx="32" ry="7" fill="#1c1408" opacity=".35"/>${t.svg}<g class="hunger" transform="translate(0 ${n ? 16 : 0})"><path d="M-4-80 2-88H-8Q-20-88-20-100T-8-112H12Q24-112 24-100T12-88H8Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-10 -112)" fill="none" stroke="${BEGLEITER[n].futter.farbe}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${BEGLEITER[n].futter.bild}"/></g></g></g>`).join(""); setTiere(tiere); };
+  const setFiguren = f => { figs = f; if (orte.length !== f.length) orte = f.map(() => 0); pawns.innerHTML = f.map((n, i) => `<g id="pawn${i}"><ellipse cx="8" cy="3" rx="32" ry="11" fill="#1c1408" opacity=".4"/><ellipse rx="29" ry="10" fill="${FARBEN[i]}" stroke="#e3b75a" stroke-width="3"/><g transform="translate(0 2)scale(.92)">${figur(n, i)}</g></g>`).join("") + TIERE.map((t, n) => `<g id="tier${n}"><ellipse cx="6" cy="0" rx="32" ry="7" fill="#1c1408" opacity=".35"/>${t.svg}<g class="hunger" transform="translate(0 ${n ? 16 : 0})"><path d="M-4-80 2-88H-8Q-20-88-20-100T-8-112H12Q24-112 24-100T12-88H8Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-10 -112)" fill="none" stroke="${BEGLEITER[n].futter.farbe}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${BEGLEITER[n].futter.bild}"/></g></g></g>`).join(""); setTiere(tiere); };
   const hochkant = () => svg.clientWidth / Math.max(1, svg.clientHeight) < 1.25;
   const ziel = () => {
     const w = svg.clientWidth || 1, h = svg.clientHeight || 1, a = w / h;
-    if (!aktiv || karte || !hochkant()) { const bw = Math.max(1230, 720 * a); return [725 - bw / 2, 315 - bw / a / 2, bw, bw / a]; }
+    if (!aktiv || karte || !hochkant()) {
+      // Zu dritt und zu viert liegt oben eine ganze Zeile mit Spielern, die das Spielfeld nicht verdecken soll
+      if (aktiv && figs.length > 2) { const q = Math.min(.3, 88 / h), bh = Math.max(1230 / a, 720 / (1 - q)); return [725 - bh * a / 2, -45 - q * bh - (bh * (1 - q) - 720) / 2, bh * a, bh]; }
+      const bw = Math.max(1230, 720 * a); return [725 - bw / 2, 315 - bw / a / 2, bw, bw / a]; }
     const bw = Math.max(430, Math.min(620, 520 * a)), bh = bw / a, [x, y] = ort(orte[fokus]);
-    return [x - bw / 2, y - bh * .55, bw, bh];
+    return [x - bw / 2, y - bh * (figs.length > 2 ? .74 : .55), bw, bh];
   };
   const setCam = c => { cam = c; svg.setAttribute("viewBox", c.join(" ")); };
   const schwenk = () => {
@@ -368,7 +372,8 @@ const Brett = (() => {
   setFiguren(figs); setCam(ziel());
   return {
     FIGUREN, portrait, tierBild, setTiere, platz: i => plaetze[i], setTor, setFiguren, laufe, hochkant,
-    setOrte(o) { gang++; orte = [...o]; zeichne(); },
+    setOrte(o, w = []) { gang++; orte = [...o]; versteckt(w); },
+    versteckt,
     // Kleiner Text, der über einer Figur aufsteigt, z. B. "+3"
     ruf(i, text, farbe) {
       const [x, y] = ort(orte[i]), t = document.createElementNS("http://www.w3.org/2000/svg", "text");
