@@ -50,7 +50,7 @@ const setzeBegleiter = () => {
 };
 const neuesSpiel = (spieler, dran, seq = 0) => ({ seq: seq + 1, n: Math.random(), phase: "wahl", dran, kat: angebot(), weg: [], buff: {}, genutzt: false, seit: 0, begl: setzeBegleiter(), schaetz: null, zwischen: false, einsatz: [0, 0], sp: spieler.map(p => ({ name: p.name, fig: p.fig, pos: 0, ok: 0, alle: 0, muenzen: STARTMUENZEN, karten: [], bremse: false, futter: [false, false] })) });
 // Wer gerade handeln muss: beim Würfeln, im Laden und bei einem Begleiter kann das nach einem Duell auch der andere Spieler sein
-const akteur = z => z.phase === "einsatz" ? (z.einsatz[z.dran] ? 1 - z.dran : z.dran) : ["wuerfeln", "laden", "tier", "gefuettert"].includes(z.phase) ? z.lauf.wer : z.dran;
+const akteur = z => ["wuerfeln", "laden", "tier", "gefuettert"].includes(z.phase) ? z.lauf.wer : z.dran;
 const steuere = z => sitz.modus !== "online" || akteur(z) === sitz.ich;
 const binIch = z => sitz.modus === "lokal" || (sitz.modus === "bot" ? akteur(z) === 0 : akteur(z) === sitz.ich);
 
@@ -59,9 +59,9 @@ const pruefe = z => {
   try {
     if (z?.sp) { z.seit ??= 0; z.begl ??= [{ feld: 20, laden: 16, wer: z.kuh ?? -1 }, { feld: 30, laden: 24, wer: -1 }]; z.schaetz ??= null; z.einsatz ??= [0, 0]; z.sp.forEach(p => p.futter ??= [!!p.mais, false]); }   // Partien aus älteren Versionen
     const ganz = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
-    if (!z || !ganz(z.seq, 1e9) || !["wahl", "frage", "ergebnis", "wuerfeln", "wurf", "lauf", "feld", "laden", "tier", "gefuettert", "einsatz", "karte", "duell", "duellende", "aktion", "ende"].includes(z.phase) || !ganz(z.dran, 1) || z.sp?.length !== 2) return null;
+    if (!z || !ganz(z.seq, 1e9) || !["wahl", "frage", "ergebnis", "wuerfeln", "wurf", "lauf", "feld", "laden", "tier", "gefuettert", "karte", "duell", "duellende", "aktion", "ende"].includes(z.phase) || !ganz(z.dran, 1) || z.sp?.length !== 2) return null;
     if (!z.sp.every(p => typeof p.name === "string" && ganz(p.fig, Brett.FIGUREN.length - 1) && ganz(p.pos, ZIEL) && ganz(p.ok, 999) && ganz(p.alle, 999) && ganz(p.muenzen, 9999) && Array.isArray(p.karten) && p.karten.length <= MAXKARTEN && p.karten.every(k => ganz(k, KARTEN.length - 1)))) return null;
-    if (!ganz(z.seit, 9999) || z.einsatz.length !== 2 || !z.einsatz.every(n => ganz(n, MAXEINSATZ)) || z.begl.length !== BEGLEITER.length || !z.begl.every(b => Brett.platz(b.feld) && LAEDEN.some(l => l[0] === b.laden) && [-1, 0, 1].includes(b.wer)) || !z.sp.every(p => p.futter.length === BEGLEITER.length) || !(z.schaetz === null || ganz(z.schaetz, SCHAETZFRAGEN.length - 1))) return null;
+    if (!ganz(z.seit, 9999) || z.einsatz.length !== 2 || !z.einsatz.every(n => ganz(n, EINSATZ)) || z.begl.length !== BEGLEITER.length || !z.begl.every(b => Brett.platz(b.feld) && LAEDEN.some(l => l[0] === b.laden) && [-1, 0, 1].includes(b.wer)) || !z.sp.every(p => p.futter.length === BEGLEITER.length) || !(z.schaetz === null || ganz(z.schaetz, SCHAETZFRAGEN.length - 1))) return null;
     if (!z.buff || typeof z.buff !== "object") return null;
     if (z.kat?.length !== 3 || !z.kat.every(k => ganz(k, KATEGORIEN.length - 1)) || !Array.isArray(z.weg)) return null;
     if ((["frage", "ergebnis"].includes(z.phase) || (["duell", "duellende"].includes(z.phase) && z.schaetz === null)) && !(z.f?.length === 2 && kategorie(z.f[0])?.fragen[z.f[1]] && [...z.ord].sort().join() === "0,1,2,3")) return null;
@@ -192,18 +192,10 @@ const angekommen = (neu = s.sp) => {   // Feldwirkung, wenn man nach einer Kateg
   const sp = structuredClone(neu), p = sp[s.dran], artF = feldArt(p.pos);
   if (sp.some(p => p.pos >= ZIEL) || s.lauf.art === "duell") return weiter(sp);
   if (s.lauf.art === "karte") return p.pos >= TOR ? weiter(sp) : setze({ phase: "wahl", sp });   // die schwere Frage kommt erst im nächsten Zug
-  if (p.pos && p.pos === sp[1 - s.dran].pos && sp.every(p => p.muenzen > 0)) return setze({ phase: "einsatz", einsatz: [0, 0], sp });   // Münzduell statt Feldwirkung
+  if (p.pos && p.pos === sp[1 - s.dran].pos && sp.every(p => p.muenzen > 0)) return setze({ phase: "karte", ev: MUENZDUELL, einsatz: sp.map(p => Math.min(EINSATZ, p.muenzen)), schaetz: null, sp });   // Münzduell statt Feldwirkung
   if (artF === "gruen") { const stapel = EREIGNISSE.flatMap((e, i) => !e.geht || e.geht(...sp) ? Array(e.gew).fill(i) : []); return setze({ phase: "karte", ev: stapel[zufall(stapel.length)], sp, ...(schaetzDran() ? zieheSchaetz() : { schaetz: null }) }); }
   const delta = artF === "blau" ? BLAU : -Math.min(ROT, p.muenzen);
   p.muenzen += delta; setze({ phase: "feld", art: artF, delta, sp });
-};
-const setzeEin = n => {
-  if (s.phase !== "einsatz") return;
-  clearTimeout(schluss);
-  const wer = akteur(s), einsatz = [...s.einsatz];
-  einsatz[wer] = Math.max(1, Math.min(MAXEINSATZ, s.sp[wer].muenzen, n));
-  piep(880, 1175);
-  einsatz.every(Boolean) ? setze({ phase: "karte", ev: MUENZDUELL, einsatz, schaetz: null }) : setze({ einsatz });
 };
 const kaeseLauf = () => {   // Handkäse: feste Schritte statt eines Wurfs
   const sp = structuredClone(s.sp), alt = sp.map(p => p.pos);
@@ -472,14 +464,6 @@ const zeige = async (z, g) => {
     m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => ich && s === z && kaufe(b.dataset.w[0] === "f" ? b.dataset.w : +b.dataset.w));
     $("nix").onclick = () => ich && s === z && kaufe(null);
     if (bot) spaeter(() => { const f = z.essen.find(b => p.muenzen >= BEGLEITER[b].futter.preis); if (f !== undefined) return kaufe("f" + f); const k = voll ? [] : z.ware.filter(k => KARTEN[k].preis <= p.muenzen).sort((a, b) => KARTEN[b].preis - KARTEN[a].preis); kaufe(k[0] ?? null); }, 2600);
-  } else if (z.phase === "einsatz") {
-    const wer = akteur(z), max = Math.min(MAXEINSATZ, z.sp[wer].muenzen), er = z.einsatz[1 - wer]; Brett.setFokus(wer);
-    if (!er) piep(392, 523, 392);
-    $("dock").innerHTML = `<p class="big">Münzduell: ${name} setzt</p>`;
-    const m = modal(`<p class="big">Münzduell!</p><p>Ihr steht auf demselben Feld. Wer die nächste Frage zuerst richtig beantwortet, bekommt den Einsatz des anderen.${er ? ` ${esc(z.sp[1 - wer].name)} setzt ${er}.` : ""}</p><h2>${ich && sitz.modus !== "lokal" ? "Wie viele Münzen setzt du?" : `${name} setzt …`}</h2>
-      <div class="einsatz">${Array.from({ length: MAXEINSATZ }, (_, i) => `<button type="button" data-e="${i + 1}" ${ich && i < max ? "" : "disabled"}>${i + 1}</button>`).join("")}</div>`, "win");
-    m.querySelectorAll("[data-e]").forEach(b => b.onclick = () => ich && s === z && setzeEin(+b.dataset.e));
-    if (bot) spaeter(() => setzeEin(1 + zufall(max)), 1800); else if (steuere(z)) spaeter(() => setzeEin(1), 20000);
   } else if (z.phase === "tier") {
     const p = z.sp[z.lauf.wer], b = BEGLEITER[z.tier], hat = p.futter[z.tier]; Brett.setFokus(z.lauf.wer); piep(...b.ton);
     $("dock").innerHTML = `<p class="big">${name} trifft ${b.wen}</p>`;
@@ -494,7 +478,7 @@ const zeige = async (z, g) => {
     await pause(1900); if (g === gen && steuere(z) && s === z) nachLaden(structuredClone(z.sp));
   } else if (z.phase === "karte") {
     piep(523, 698, 880);
-    $("dock").innerHTML = `<p class="big">${z.zwischen ? `Jede ${SCHAETZ_ALLE}. Frage ist eine Schätzfrage für beide` : z.ev === MUENZDUELL ? `Einsatz: ${z.sp.map((p, i) => `${esc(p.name)} ${z.einsatz[i]}`).join(", ")}` : `Grünes Feld: ${name} zieht eine Ereigniskarte`}</p>`;
+    $("dock").innerHTML = `<p class="big">${z.zwischen ? `Jede ${SCHAETZ_ALLE}. Frage ist eine Schätzfrage für beide` : z.ev === MUENZDUELL ? `${z.sp.map((p, i) => `${esc(p.name)} setzt ${z.einsatz[i]}`).join(", ")}` : `Grünes Feld: ${name} zieht eine Ereigniskarte`}</p>`;
     modal(karteHtml({ ...EREIGNISSE[z.ev], text: ereignisText(z) }), "win zug");
     await pause(3800); if (g === gen && steuere(z) && s === z) setze({ phase: "duell", ...(z.schaetz === null ? ziehe(zufall(KATEGORIEN.length)) : {}) });
   } else if (z.phase === "duell") {
@@ -588,7 +572,7 @@ const regeln = () => `<details id="regeln"><summary>Spielregeln und Felder</summ
       <li>Schätzfragen: Jede ${SCHAETZ_ALLE}. Frage schätzen beide eine Zahl. Wer näher dran ist, gewinnt. Bei Gleichstand zählt die schnellere Antwort.</li>
       <li>Heiliger Hessischer Handkäse: liegt selten im Laden und bringt dich bei einer richtigen Antwort ${KAESE} Felder vor.</li>
       <li>Begleiter: Die Kuh und der Hund Benny stehen in jeder Partie auf anderen Feldern. Maiskolben und Hunderiegel gibt es in einem Laden davor, dort hängt ein Schild mit dem Futter. Wer einen Begleiter zuerst füttert, dem folgt er. ${BEGLEITER.map(b => `${b.wer} ${b.kann}.`).join(" ")}</li>
-      <li>Münzduell: Landest du nach deinem Wurf auf dem Feld deines Gegners, setzt jeder 1 bis ${MAXEINSATZ} Münzen. Die schnellste richtige Antwort bekommt den Einsatz des anderen. Hat einer keine Münzen, fällt das Duell aus.</li>
+      <li>Münzduell: Landest du nach deinem Wurf auf dem Feld deines Gegners, setzt jeder ${EINSATZ} Münzen. Wer weniger hat, setzt alles. Die schnellste richtige Antwort bekommt den Einsatz des anderen. Hat einer keine Münzen, fällt das Duell aus.</li>
       <li>Barriere: Kurz vor dem Ziel bleibt jeder stehen. Ab dem nächsten Zug bekommst du dort eine schwere Frage. Richtig heißt Sieg, falsch heißt warten bis zum nächsten Zug.</li>
       <li>Felder wirken nur nach einer Kategorie-Frage, nicht wenn dich eine Karte oder ein Duell bewegt. Läden öffnen immer.</li></ul></details>`;
 let listenAbo = null, antwortAbo = null;
