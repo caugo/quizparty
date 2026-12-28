@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quizparty</title>
+<meta name="claude:search" content="Quizspiel auf einem Insel-Spielbrett für zwei bis vier Spieler. Man wählt eine von drei Kategorien, beantwortet die Frage, würfelt, sammelt Münzen, kauft Karten und spielt Ereignisduelle; wer zuerst das Ziel erreicht, gewinnt. Gemalte Insellandschaft mit Vulkan und edlen Spielsteinen, spielbar zu zweit am Gerät, gegen den Computer oder online mit bis zu vier Leuten. Brettspiel, Quizduell, Trivia.">
+<meta name="description" content="Quizduell auf dem Inselbrett: Fragen beantworten, Münzen sammeln, zuerst ins Ziel kommen. Für zwei bis vier Spieler, direkt im Browser.">
+<meta name="theme-color" content="#0f2a35">
+<meta property="og:title" content="Quizparty: Spiel mit mir!">
+<meta property="og:description" content="Quizduell auf dem Inselbrett. Link öffnen und direkt mitspielen, ohne Anmeldung.">
+<meta property="og:image" content="https://caugo.github.io/quizparty/preview.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2a35'/%3E%3Cpath d='M8 23 5 10l6 5 5-8 5 8 6-5-3 13z' fill='%23e3b75a'/%3E%3C/svg%3E">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<style>{{style}}</style>
+</head>
+<body>
+<main id="app">
+  <section id="stage" aria-label="Spielfeld">
+    <div id="board" role="img" aria-label="Insel-Spielfeld mit 50 Feldern bis zum Ziel"></div>
+    <div id="hud" hidden></div>
+    <div id="tools">
+      <button id="btn-map" type="button" hidden>Ganze Karte</button>
+      <button id="btn-sound" type="button" aria-pressed="true">Ton an</button>
+      <button id="btn-menu" type="button" hidden>Menü</button>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="modal" hidden></div>
+  </section>
+  <section id="dock" aria-live="polite" hidden></section>
+</main>
+<script id="questions" src="questions.js?v={{questions}}" defer></script>
+<script id="scenery" src="scenery.js?v={{scenery}}" defer></script>
+<script>{{app}}</script>
+</body>
+</html>

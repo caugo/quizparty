@@ -1,7 +1,7 @@
-// Fragenkatalog. Pro Zeile: Frage | richtige Antwort | falsch | falsch | falsch
-// Neue Fragen einfach als Zeile ergänzen; das Spiel mischt die Antworten selbst.
-const KATEGORIEN = [
-{ id: "wissenschaft", name: "Wissenschaft", farbe: "#7a3fd0", fragen: `
+// Question catalogue. One question per line: question | correct answer | wrong | wrong | wrong
+// Just add new questions as a line; the game shuffles the answers itself.
+const CATEGORIES = [
+{ id: "science", name: "Wissenschaft", color: "#7a3fd0", questions: `
 Was legt fest, zu welchem Element ein Atom gehört?|Zahl der Protonen|Zahl der Neutronen|Zahl der Elektronenhüllen|Zahl der Quarks
 Welches Edelgas ist in der Erdatmosphäre am häufigsten?|Argon|Helium|Neon|Krypton
 Was besagt der zweite Hauptsatz der Thermodynamik über ein abgeschlossenes System?|Die Entropie nimmt nicht ab|Die Energie nimmt stetig zu|Die Temperatur bleibt immer gleich|Der Druck sinkt mit der Zeit
@@ -32,7 +32,7 @@ Wie heißt der Wert, der eine geordnete Datenreihe in zwei gleich große Hälfte
 Wer entdeckte 1928 zufällig das Penicillin?|Alexander Fleming|Louis Pasteur|Robert Koch|Paul Ehrlich
 Warum ist Diamant härter als Graphit?|Seine Atome sind anders angeordnet|Er enthält zusätzlich Silizium|Er hat schwerere Atome|Er enthält Metallionen
 Welche Farbe des sichtbaren Lichts hat die kürzeste Wellenlänge?|Violett|Rot|Grün|Gelb` },
-{ id: "technik", name: "Technik", farbe: "#c2410c", fragen: `
+{ id: "technology", name: "Technik", color: "#c2410c", questions: `
 Was besagt das Ohmsche Gesetz?|U = R · I|P = U · I|F = m · a|E = m · c²
 Welcher Motor arbeitet mit Selbstzündung statt mit Zündkerzen?|Dieselmotor|Ottomotor|Wankelmotor|Elektromotor
 Wofür steht die Abkürzung GPS?|Global Positioning System|General Positioning Satellite|Global Phone Service|Geographic Position Signal
@@ -63,7 +63,7 @@ Wofür steht die Abkürzung LED?|Light Emitting Diode|Low Energy Display|Laser E
 Woher nimmt eine Wärmepumpe den größten Teil ihrer Heizenergie?|Aus der Umgebung|Aus Erdgas|Aus einer Batterie|Aus Abgasen
 Wem gelang 1903 der erste gesteuerte Motorflug?|Den Brüdern Wright|Otto Lilienthal|Charles Lindbergh|Louis Blériot
 Wovor schützt eine Verzinkung den Stahl?|Vor Rost|Vor Magnetismus|Vor Hitze|Vor Verformung` },
-{ id: "computer", name: "Computer", farbe: "#0369a1", fragen: `
+{ id: "computer", name: "Computer", color: "#0369a1", questions: `
 Wofür steht die Abkürzung HTTP?|Hypertext Transfer Protocol|High Transfer Text Program|Home Tool Transfer Protocol|Hyperlink Text Test Page
 Welche Dezimalzahl entspricht hexadezimal FF?|255|256|15|1515
 Welche Suche halbiert in einer sortierten Liste bei jedem Schritt den Suchbereich?|Binäre Suche|Lineare Suche|Tiefensuche|Breitensuche
@@ -94,7 +94,7 @@ Wie nennt man eine Funktion, die sich selbst aufruft?|Rekursiv|Iterativ|Statisch
 Welche Technik steckt hinter Bitcoin?|Blockchain|Cloud Gaming|Bluetooth|RAID
 Welcher Port ist der Standard für HTTPS?|443|80|21|25
 Was legt CSS auf einer Webseite fest?|Das Aussehen|Die Datenbank|Den Servernamen|Die Verschlüsselung` },
-{ id: "kunst", name: "Kunst", farbe: "#be185d", fragen: `
+{ id: "art", name: "Kunst", color: "#be185d", questions: `
 Welche Stilrichtung prägte Claude Monet?|Impressionismus|Expressionismus|Kubismus|Barock
 Wer malte die Decke der Sixtinischen Kapelle?|Michelangelo|Raffael|Leonardo da Vinci|Sandro Botticelli
 Welche Stilrichtung bereitete Picassos „Les Demoiselles d’Avignon“ vor?|Kubismus|Surrealismus|Romantik|Jugendstil
@@ -125,7 +125,7 @@ Wer malte „Das Mädchen mit dem Perlenohrring“?|Jan Vermeer|Rembrandt|Frans 
 Welcher Surrealist malte die zerfließenden Uhren?|Salvador Dalí|René Magritte|Max Ernst|Joan Miró
 Welcher Baustil ist an Spitzbögen und Strebewerk zu erkennen?|Gotik|Romanik|Barock|Klassizismus
 Welcher Streetart-Künstler ließ 2018 sein Bild nach der Auktion schreddern?|Banksy|Shepard Fairey|Keith Haring|Jean-Michel Basquiat` },
-{ id: "geschichte", name: "Geschichte", farbe: "#92400e", fragen: `
+{ id: "history", name: "Geschichte", color: "#92400e", questions: `
 Welcher Vertrag beendete 1648 den Dreißigjährigen Krieg?|Westfälischer Frieden|Versailler Vertrag|Augsburger Frieden|Wiener Kongress
 Wo wurde 1871 das Deutsche Kaiserreich ausgerufen?|Schloss Versailles|Berliner Schloss|Frankfurter Paulskirche|Schloss Sanssouci
 Welches Ereignis löste 1914 die Julikrise aus?|Das Attentat von Sarajevo|Die Oktoberrevolution|Der Fenstersturz zu Prag|Der Untergang der Lusitania
@@ -156,7 +156,7 @@ Welche Schlacht besiegelte 1815 Napoleons Ende?|Waterloo|Austerlitz|Leipzig|Boro
 Wer trieb als Reichskanzler die Sozialversicherung im Kaiserreich voran?|Otto von Bismarck|Gustav Stresemann|Philipp Scheidemann|Bernhard von Bülow
 Was geschah am 17. Juni 1953 in der DDR?|Ein Volksaufstand|Der Bau der Mauer|Die Staatsgründung|Der Beitritt zur UNO
 Welcher US-Präsident erklärte im Bürgerkrieg die Sklaven der Südstaaten für frei?|Abraham Lincoln|Andrew Jackson|Thomas Jefferson|Ulysses S. Grant` },
-{ id: "biologie", name: "Biologie", farbe: "#15803d", fragen: `
+{ id: "biology", name: "Biologie", color: "#15803d", questions: `
 Welche Organelle gilt als Kraftwerk der Zelle?|Mitochondrium|Ribosom|Golgi-Apparat|Lysosom
 Welche Base paart sich in der DNA mit Adenin?|Thymin|Guanin|Cytosin|Uracil
 Wie viele Chromosomen hat eine normale menschliche Körperzelle?|46|23|48|44
@@ -187,7 +187,7 @@ Welche Tiergruppe hat acht Beine?|Spinnentiere|Insekten|Krebstiere|Tausendfüße
 Wie heißt die Verwandlung der Raupe zum Schmetterling?|Metamorphose|Mutation|Mimikry|Mauser
 Welche Krankheit überträgt die Anophelesmücke?|Malaria|Tetanus|Borreliose|Tollwut
 Welches Tier gilt als das schwerste, das je gelebt hat?|Blauwal|Argentinosaurus|Afrikanischer Elefant|Walhai` },
-{ id: "geografie", name: "Geografie", farbe: "#0f766e", fragen: `
+{ id: "geography", name: "Geografie", color: "#0f766e", questions: `
 Was ist die Hauptstadt der Türkei?|Ankara|Istanbul|Izmir|Antalya
 Welche Meerenge trennt Europa und Afrika?|Straße von Gibraltar|Bosporus|Ärmelkanal|Straße von Hormus
 Durch welche Hauptstadt fließt die Donau nicht?|Prag|Wien|Budapest|Belgrad
@@ -218,7 +218,7 @@ Welcher Berg ist der höchste Afrikas?|Kilimandscharo|Mount Kenya|Ras Daschän|T
 Was ist die Hauptstadt von Marokko?|Rabat|Casablanca|Marrakesch|Fès
 An welchem Fluss liegt Dresden?|Elbe|Oder|Saale|Spree
 Welches Land hat die längste Küstenlinie der Erde?|Kanada|Australien|Indonesien|Russland` },
-{ id: "musik", name: "Musik", farbe: "#a21caf", fragen: `
+{ id: "music", name: "Musik", color: "#a21caf", questions: `
 Wer komponierte die Oper „Carmen“?|Georges Bizet|Giuseppe Verdi|Giacomo Puccini|Jacques Offenbach
 Aus welchem Werk stammt die „Ode an die Freude“?|Beethovens 9. Sinfonie|Mozarts Requiem|Haydns Schöpfung|Brahms’ 1. Sinfonie
 Wie viele Halbtöne hat eine Oktave?|12|7|8|10
@@ -249,7 +249,7 @@ Welche Band gewann 1974 mit „Waterloo“ den Eurovision Song Contest?|ABBA|Buc
 Welche Stimmlage ist die tiefste?|Bass|Tenor|Alt|Bariton
 Welcher Gitarrist spielte 1969 in Woodstock die US-Hymne verzerrt auf der E-Gitarre?|Jimi Hendrix|Eric Clapton|Carlos Santana|Jimmy Page
 Welcher Komponist ertaubte und schrieb trotzdem weiter?|Ludwig van Beethoven|Franz Schubert|Frédéric Chopin|Johannes Brahms` },
-{ id: "film", name: "Film & Serien", farbe: "#b91c1c", fragen: `
+{ id: "film", name: "Film & Serien", color: "#b91c1c", questions: `
 Wer führte Regie bei „Pulp Fiction“?|Quentin Tarantino|Martin Scorsese|David Fincher|Guy Ritchie
 Welcher deutsche Stummfilm von 1927 zeigt eine riesige Zukunftsstadt?|Metropolis|Nosferatu|Das Cabinet des Dr. Caligari|M
 Wie heißt der Chemielehrer aus „Breaking Bad“?|Walter White|Saul Goodman|Jesse Pinkman|Hank Schrader
@@ -280,7 +280,7 @@ Wer steckt in „Star Wars“ unter der Maske von Darth Vader?|Anakin Skywalker|
 Welche Pille nimmt Neo in „Matrix“?|Die rote|Die blaue|Die grüne|Die weiße
 In welcher Stadt leben „Die Simpsons“?|Springfield|South Park|Quahog|Shelbyville
 Wer führte Regie bei „Schindlers Liste“?|Steven Spielberg|Roman Polański|Clint Eastwood|Oliver Stone` },
-{ id: "sport", name: "Sport", farbe: "#4d7c0f", fragen: `
+{ id: "sport", name: "Sport", color: "#4d7c0f", questions: `
 Wie viele Punkte bringt ein Touchdown ohne Zusatzversuch?|6|7|3|5
 Welches Land gewann die erste Fußball-WM 1930?|Uruguay|Brasilien|Argentinien|Italien
 Welche vier Turniere bilden den Grand Slam im Tennis?|Melbourne, Paris, Wimbledon, New York|Rom, Paris, London, Madrid|Miami, Monte Carlo, London, Tokio|Dubai, Paris, Wien, New York
@@ -311,7 +311,7 @@ Welches Land richtete 2016 die Olympischen Sommerspiele aus?|Brasilien|China|Gro
 Wie sagt man im Tennis auf Englisch für null Punkte?|Love|Zero|Deuce|Blank
 Wer gewann 1985 als 17-Jähriger Wimbledon?|Boris Becker|Michael Stich|Stefan Edberg|Ivan Lendl
 Wie viele Felder hat ein Schachbrett?|64|81|100|49` },
-{ id: "literatur", name: "Literatur", farbe: "#57534e", fragen: `
+{ id: "literature", name: "Literatur", color: "#57534e", questions: `
 Wer schrieb „Die Blechtrommel“?|Günter Grass|Heinrich Böll|Martin Walser|Siegfried Lenz
 Welcher Roman beginnt mit der Verhaftung von Josef K.?|Der Process|Das Schloss|Die Verwandlung|Amerika
 Wer schrieb „Die Räuber“ und „Kabale und Liebe“?|Friedrich Schiller|Gotthold Ephraim Lessing|Johann Wolfgang von Goethe|Georg Büchner
@@ -342,7 +342,7 @@ Aus welchem Stück stammt „Sein oder Nichtsein“?|Hamlet|Macbeth|König Lear|
 Wer schrieb „Der alte Mann und das Meer“?|Ernest Hemingway|John Steinbeck|William Faulkner|Herman Melville
 Welches Kinderbuch von Michael Ende spielt im Reich Phantásien?|Die unendliche Geschichte|Momo|Jim Knopf|Der Wunschpunsch
 Wer schrieb „Der Besuch der alten Dame“?|Friedrich Dürrenmatt|Max Frisch|Bertolt Brecht|Carl Zuckmayer` },
-{ id: "essen", name: "Essen & Trinken", farbe: "#b45309", fragen: `
+{ id: "food", name: "Essen & Trinken", color: "#b45309", questions: `
 Welcher Geschmack gilt neben süß, sauer, salzig und bitter als fünfter?|Umami|Scharf|Metallisch|Herb
 Welche Reaktion bräunt Steak und Brotkruste?|Maillard-Reaktion|Fermentation|Oxidation von Eisen|Gelierung
 Woraus wird Whisky vor allem gebrannt?|Getreide|Trauben|Zuckerrohr|Agave
@@ -373,7 +373,7 @@ Was entsteht bei der alkoholischen Gärung neben Alkohol?|Kohlendioxid|Sauerstof
 Welcher Kaffee besteht aus Espresso und heißem Wasser?|Americano|Macchiato|Cortado|Ristretto
 Wie heißt die japanische Paste aus fermentierten Sojabohnen?|Miso|Wasabi|Nori|Dashi
 Welches Fleisch gehört ins originale Wiener Schnitzel?|Kalb|Schwein|Huhn|Pute` },
-{ id: "weltraum", name: "Weltraum", farbe: "#312e81", fragen: `
+{ id: "space", name: "Weltraum", color: "#312e81", questions: `
 Was ist ein Lichtjahr?|Eine Entfernung|Eine Zeitspanne|Eine Helligkeit|Eine Geschwindigkeit
 Welcher Prozess lässt die Sonne leuchten?|Kernfusion|Kernspaltung|Chemische Verbrennung|Radioaktiver Zerfall
 Zu welcher Gruppe gehört Pluto seit 2006?|Zwergplaneten|Gasriesen|Kometen|Monde
@@ -404,7 +404,7 @@ Woraus besteht die Sonne vor allem?|Wasserstoff und Helium|Sauerstoff und Eisen|
 Wie lange braucht Sonnenlicht ungefähr bis zur Erde?|8 Minuten|8 Sekunden|80 Minuten|8 Stunden
 Wie heißt der Satellit, der 1957 als erster die Erde umkreiste?|Sputnik 1|Explorer 1|Wostok 1|Luna 2
 Warum erscheint der Mars rot?|Eisenoxid im Staub|Glühende Lava|Schwefel in der Luft|Kupfer im Gestein` },
-{ id: "spiele", name: "Videospiele", farbe: "#6d28d9", fragen: `
+{ id: "games", name: "Videospiele", color: "#6d28d9", questions: `
 Wie heißt der Hexer aus „The Witcher“?|Geralt von Riva|Vesemir|Rittersporn|Letho
 In welcher fiktiven Stadt spielt „GTA V“?|Los Santos|Liberty City|Vice City|San Fierro
 Wer entwickelte Super Mario und Zelda?|Shigeru Miyamoto|Hideo Kojima|Satoru Iwata|Gunpei Yokoi
@@ -435,7 +435,7 @@ Welche Firma baute die PlayStation?|Sony|Nintendo|Sega|Microsoft
 Welcher wissenschaftliche Held kämpft in „Half-Life“ mit der Brechstange?|Gordon Freeman|Isaac Clarke|Duke Nukem|Adam Jensen
 Welches Pokémon trägt die Nummer 25?|Pikachu|Raichu|Mauzi|Glurak
 In welchem Spiel entlarvt man an Bord eines Raumschiffs die Verräter?|Among Us|Fall Guys|Dead Space|Astroneer` },
-{ id: "erotik", name: "Erotik", farbe: "#9f1239", fragen: `
+{ id: "erotica", name: "Erotik", color: "#9f1239", questions: `
 Wie heißt der griechische Liebesgott, den die Römer Amor nannten?|Eros|Dionysos|Hermes|Apollon
 Aus welchem Land stammt das „Kamasutra“?|Indien|Japan|Persien|China
 Wer veröffentlichte 1948 und 1953 berühmte Reports über das Sexualverhalten?|Alfred Kinsey|Sigmund Freud|Oswalt Kolle|Wilhelm Reich
@@ -466,7 +466,7 @@ Wer führte Regie bei „Eyes Wide Shut“?|Stanley Kubrick|David Lynch|Lars von
 Welches Lebensmittel aus dem Meer gilt als klassisches Aphrodisiakum?|Austern|Seetang|Thunfisch|Garnelen
 Welcher Pariser Club mit roter Windmühle wurde durch den Cancan berühmt?|Moulin Rouge|Le Chat Noir|Folies Bergère|Crazy Horse
 Was bedeutet das Kürzel „FSK 18“ auf einem Film?|Keine Jugendfreigabe|Ab 18 Uhr zu sehen|18 Szenen gekürzt|Freigabe nur im Kino` },
-{ id: "wirtschaft", name: "Wirtschaft", farbe: "#1d5c4f", fragen: `
+{ id: "economy", name: "Wirtschaft", color: "#1d5c4f", questions: `
 Was misst das Bruttoinlandsprodukt?|Wert der im Land erzeugten Güter und Dienste|Summe der Steuereinnahmen eines Landes|Wert aller Exporte eines Landes|Summe aller Ersparnisse im Land
 Was bedeutet Inflation?|Das Preisniveau steigt|Die Löhne sinken|Die Börse schließt|Die Exporte steigen
 Wie heißt der wichtigste deutsche Aktienindex?|DAX|Dow Jones|Nikkei|FTSE
@@ -497,10 +497,10 @@ Wie heißt ein Steuersystem, bei dem der Satz mit dem Einkommen steigt?|Progress
 Nach wie vielen Jahren hat sich Geld bei 7 % Zinseszins ungefähr verdoppelt?|Nach 10|Nach 5|Nach 15|Nach 20
 Was beschreibt der Break-even-Point?|Erlöse decken genau die Kosten|Der Kurs erreicht sein Jahrestief|Die Firma geht an die Börse|Der Kredit ist doppelt verzinst
 Welche Analyse stellt Stärken, Schwächen, Chancen und Risiken gegenüber?|SWOT-Analyse|ABC-Analyse|Bilanzanalyse|Break-even-Analyse` },
-].map(k => ({ ...k, fragen: k.fragen.trim().split("\n").map(z => { const [f, ...a] = z.split("|"); return { f, a }; }) }));
+].map(k => ({ ...k, questions: k.questions.trim().split("\n").map(z => { const [f, ...a] = z.split("|"); return { f, a }; }) }));
 
-// Schätzfragen. Pro Zeile: Frage | Zahl | Einheit. Bei der Einheit Jahr wird die Zahl ohne Punkt geschrieben.
-const SCHAETZFRAGEN = `
+// Estimates. One per line: question | number | unit. With the unit Jahr the number is written without a dot.
+const ESTIMATES = `
 Wie hoch ist der Eiffelturm mit Antenne?|330|Meter
 Wie viele Knochen hat ein erwachsener Mensch?|206|Knochen
 In welchem Jahr wurde die Universität Heidelberg gegründet?|1386|Jahr
@@ -565,10 +565,10 @@ Wie tief ist der Bodensee an seiner tiefsten Stelle?|251|Meter
 Wie weit ist es per Luftlinie von Berlin nach Paris ungefähr?|878|Kilometer
 In wie viele Kapitel ist das „Kamasutra“ eingeteilt?|36|Kapitel
 In welchem Jahr erschien die erste Ausgabe des „Playboy“?|1953|Jahr
-`.trim().split("\n").map(z => { const [f, zahl, einheit] = z.split("|"); return { f, zahl: +zahl, einheit }; });
+`.trim().split("\n").map(z => { const [f, number, unit] = z.split("|"); return { f, number: +number, unit }; });
 
-// Schwere Fragen an der Barriere vor dem Ziel, gleiches Format wie oben
-const BARRIERE = { id: "barriere", name: "Barriere", farbe: "#8c1a24", fragen: `
+// Hard questions at the gate before the goal, same format as above
+const BARRIER = { id: "barrier", name: "Barriere", color: "#8c1a24", questions: `
 Welcher Satz zeigt, dass starke formale Systeme nie alle wahren Aussagen beweisen können?|Gödelscher Unvollständigkeitssatz|Hauptsatz der Analysis|Fermats letzter Satz|Satz von Bayes
 Welches Ereignis beendete 1453 das Byzantinische Reich?|Fall von Konstantinopel|Schlacht bei Manzikert|Schlacht bei Lepanto|Schlacht auf dem Amselfeld
 Welcher Philosoph schrieb die „Kritik der reinen Vernunft“?|Immanuel Kant|Georg W. F. Hegel|Arthur Schopenhauer|Gottfried W. Leibniz
