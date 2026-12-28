@@ -45,13 +45,18 @@ let seen = readStore(localStorage, "qp-seen") || [];
 
 const category = k => k === CATEGORIES.length ? BARRIER : CATEGORIES[k];
 const offerCategories = () => shuffle(CATEGORIES.map((_, i) => i)).slice(0, 3);
-// Two different fields some distance apart, each with a shop that comes before it
+// Every pet gets its own field, some distance from the others, and a shop that comes before it. No shop sells more than two foods.
 const placePets = () => {
-  const fields = shuffle(Array.from({ length: PET_TO - PET_FROM + 1 }, (_, i) => PET_FROM + i).filter(i => Board.petSpot(i) && !SHOPS.some(l => l[0] === i)));
-  const a = fields[0], b = fields.find(f => Math.abs(f - a) > 2 && Math.hypot(Board.petSpot(f)[0] - Board.petSpot(a)[0], Board.petSpot(f)[1] - Board.petSpot(a)[1]) > 90);
-  return [a, b].map(field => { const shopsBefore = SHOPS.map(l => l[0]).filter(l => l < field); return { field, shop: shopsBefore[random(shopsBefore.length)], who: -1 }; });
+  const fields = shuffle(Array.from({ length: PET_TO - PET_FROM + 1 }, (_, i) => PET_FROM + i).filter(i => Board.petSpot(i) && !SHOPS.some(l => l[0] === i))), placed = [];
+  const tooClose = (a, b) => Math.abs(a - b) <= 2 || Math.hypot(Board.petSpot(a)[0] - Board.petSpot(b)[0], Board.petSpot(a)[1] - Board.petSpot(b)[1]) <= 90;
+  for (const field of fields) {
+    if (placed.length === PETS.length) break;
+    const shops = SHOPS.map(l => l[0]).filter(l => l < field && placed.filter(p => p.shop === l).length < 2);
+    if (shops.length && !placed.some(p => tooClose(p.field, field))) placed.push({ field, shop: shops[random(shops.length)], who: -1 });
+  }
+  return placed;
 };
-const newGame = (people, turn, seq = 0) => ({ seq: seq + 1, n: Math.random(), phase: "choose", turn, offer: offerCategories(), gone: [], buff: {}, used: false, since: 0, pets: placePets(), estimate: null, between: false, stakes: people.map(() => 0), duelists: people.map((_, i) => i), players: people.map(p => ({ name: p.name, fig: p.fig, out: !!p.out, pos: 0, ok: 0, total: 0, coins: START_COINS, cards: [], slowed: false, food: [false, false] })) });
+const newGame = (people, turn, seq = 0) => ({ seq: seq + 1, n: Math.random(), phase: "choose", turn, offer: offerCategories(), gone: [], buff: {}, used: false, since: 0, pets: placePets(), estimate: null, between: false, stakes: people.map(() => 0), duelists: people.map((_, i) => i), players: people.map(p => ({ name: p.name, fig: p.fig, out: !!p.out, pos: 0, ok: 0, total: 0, coins: START_COINS, cards: [], slowed: false, food: PETS.map(() => false) })) });
 // Who has to act: when rolling, in a shop or at a pet this can also be the other player after a duel
 const actor = z => ["ready-to-roll", "shop", "pet", "fed"].includes(z.phase) ? z.move.who : z.turn;
 // Two to four people play online. hasLeft: has left the game, awaySince: when the connection was lost (0 = connected)
@@ -81,7 +86,7 @@ const validate = z => {
     if ((["ready-to-roll", "roll", "move", "shop", "pet", "fed"].includes(z.phase) || (z.phase === "play-card" && z.move)) && !(z.move && isInt(z.move.who, number - 1) && isInt(z.move.rest, GOAL) && ["question", "duel", "card", "gate"].includes(z.move.kind))) return null;
     if (z.phase === "roll" && !(isInt(z.number, 6) && z.number > 0 && isInt(z.second ?? 0, 6) && typeof z.info === "string")) return null;
     if (["ready-to-roll", "roll"].includes(z.phase) && z.move.kind === "duel" && !isInt(z.ev, EVENTS.length - 1)) return null;
-    if (z.phase === "question" && !(Array.isArray(z.removed) && z.removed.every(i => isInt(i, 3)))) return null;
+    if (z.phase === "question" && !(Array.isArray(z.removed) && z.removed.every(i => isInt(i, 3)) && (z.blocked === -1 || isInt(z.blocked, 3)))) return null;
     if (z.phase === "field" && !(Number.isInteger(z.delta) && ["blue", "red"].includes(z.kind))) return null;
     if (z.phase === "shop" && !(Array.isArray(z.foods) && z.foods.every(b => isInt(b, PETS.length - 1)) && z.goods?.length === 3 - z.foods.length && z.goods.every(k => isInt(k, CARDS.length - 1)))) return null;
     if (["card", "duel", "duel-end"].includes(z.phase) && !isInt(z.ev, EVENTS.length - 1)) return null;
@@ -135,10 +140,12 @@ const drawEstimate = () => {
 const choose = k => {
   if (s.phase !== "choose") return;
   beep(520, 700);
-  commit({ phase: "question", ...drawQuestion(k), removed: s.buff.half ? shuffle([1, 2, 3]).slice(0, 2) : [] });
+  // Gunther rests on a wrong answer now and then, but not at the gate and not when the card has already removed two
+  const blocked = s.pets[2].who === s.turn && k < CATEGORIES.length && !s.buff.half && Math.random() < GUNTHER_CHANCE ? 1 + random(3) : -1;
+  commit({ phase: "question", ...drawQuestion(k), removed: s.buff.half ? shuffle([1, 2, 3]).slice(0, 2) : [], blocked });
 };
 const answer = guess => {   // guess: index of the original answer, 0 is correct, -1 = time is up
-  if (s.phase !== "question") return;
+  if (s.phase !== "question" || (guess > 0 && guess === s.blocked)) return;
   clearTimeout(turnTimer);
   if (guess !== 0 && s.buff.chance) return commit({ phase: "question", removed: guess > 0 ? [...s.removed, guess] : s.removed, buff: { ...s.buff, chance: false }, second: true });
   const sp = structuredClone(s.players), p = sp[s.turn];
@@ -163,9 +170,9 @@ const rollDie = () => {
   clearTimeout(turnTimer);
   const { who, kind } = s.move, buff = kind === "question" ? s.buff : {}, sp = structuredClone(s.players), before = sp.map(p => p.pos), me = sp[who];
   const number = buff.atLeast ? GOOD_ROLL + random(7 - GOOD_ROLL) : 1 + random(6), second = buff.twoDice ? 1 + random(6) : 0, flop = !!buff.gamble && number < GOOD_ROLL;
-  const moo = !flop && s.pets[0].who === who && random(2) === 0, factor = kind === "duel" ? EVENTS[s.ev].multiplier : buff.double ? 2 : buff.gamble && !flop ? 3 : 1;
-  const sum = [number, second, moo && COW_BONUS].filter(Boolean);
-  let n = flop ? 1 : sum.reduce((a, b) => a + b) * factor, extras = [sum.length > 1 && sum.join(" + "), flop && "der Pudding fällt von der Gabel", factor > 1 && (factor === 3 ? "dreifach" : "doppelt"), me.slowed && "halbiert"].filter(Boolean).join(", ");
+  const moo = !flop && s.pets[0].who === who && random(2) === 0, factor = kind === "duel" ? EVENTS[s.ev].multiplier : buff.double ? 2 : 1;
+  const triple = !!buff.gamble && !flop, sum = [triple ? number * 3 : number, second, moo && COW_BONUS].filter(Boolean);   // the pudding card triples the die only, not the bonus of the cow
+  let n = flop ? 1 : sum.reduce((a, b) => a + b) * factor, extras = [(triple || sum.length > 1) && [triple ? `3 × ${number}` : number, ...sum.slice(1)].join(" + "), flop && "der Pudding fällt von der Gabel", factor > 1 && "doppelt", me.slowed && "halbiert"].filter(Boolean).join(", ");
   if (me.slowed) { n = Math.ceil(n / 2); me.slowed = false; }
   const found = s.pets[1].who === who && random(2) === 0;
   if (found) me.coins += BENNY_FIND;
@@ -188,7 +195,7 @@ const afterMove = () => {
   if (p.pos >= GOAL || !s.move.stopped) arrived();
   else if (pet >= 0) commit({ phase: "pet", pet });
   else {
-    const foods = [0, 1].filter(b => s.pets[b].who < 0 && s.pets[b].shop === p.pos && foodOwner(s, b) < 0);
+    const foods = [...PETS.keys()].filter(b => s.pets[b].who < 0 && s.pets[b].shop === p.pos && foodOwner(s, b) < 0);
     const all = CARDS.map((_, i) => i), goods = shuffle(all.filter(i => !CARDS[i].rare)).slice(0, 3 - foods.length);
     if (Math.random() < CHEESE_CHANCE) goods[random(goods.length)] = all.find(i => CARDS[i].rare);
     commit({ phase: "shop", foods, goods });
@@ -234,7 +241,7 @@ const buy = k => {   // k = null: buy nothing
   clearTimeout(turnTimer);
   const sp = structuredClone(s.players), p = sp[s.move.who];
   if (k === null) return afterShop(sp);
-  if (typeof k === "string") {   // "f0", "f1": food for a pet
+  if (typeof k === "string") {   // "f0", "f1", "f2": food for a pet
     const b = +k[1], f = PETS[b].food;
     if (!s.foods.includes(b) || p.coins < f.price) return;
     p.coins -= f.price; p.food[b] = true; beep(880, 1175);
@@ -403,7 +410,7 @@ const hud = (z, before) => {
 };
 const dieSvg = n => { const p = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n]; return `<svg viewBox="0 0 100 100" role="img" aria-label="Würfel zeigt ${n}"><defs><linearGradient id="wf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9caa4"/></linearGradient></defs><rect x="5" y="8" width="90" height="90" rx="20" fill="#7d6a42"/><rect x="5" y="3" width="90" height="90" rx="20" fill="url(#wf)"/>${p.map(i => `<circle cx="${26 + (i % 3) * 24}" cy="${24 + Math.floor(i / 3) * 24}" r="8.5" fill="${n === 1 ? "#b9252f" : "#12303c"}"/>`).join("")}</svg>`; };
 const rollHint = b => {
-  const hint = b.double ? "Doppel-Wumms: Der Wurf zählt doppelt!" : b.twoDice ? "Kong Strong: Beide Würfel zählen!" : b.atLeast ? `Nougat Crossong: Es wird mindestens eine ${GOOD_ROLL}!` : b.gamble ? `Pudding mit Gabel: Ab einer ${GOOD_ROLL} zählt der Wurf dreifach, darunter läufst du nur 1 Feld.` : "";
+  const hint = b.double ? "Doppel-Wumms: Der Wurf zählt doppelt!" : b.twoDice ? "Kong Strong: Beide Würfel zählen!" : b.atLeast ? `Nougat Crossong: Es wird mindestens eine ${GOOD_ROLL}!` : b.gamble ? `Pudding mit Gabel: Ab einer ${GOOD_ROLL} zählt der Würfel dreifach, darunter läufst du nur 1 Feld.` : "";
   return hint && `<p>${hint}</p>`;
 };
 const cardHtml = (k, extra = "") => `<div class="play-card ${k.rare ? "rare" : ""}" style="--k:${k.color || "#1f5a43"}">${k.art || iconSvg(k.icon)}<b>${k.name}</b><p>${k.text}</p>${extra}</div>`;
@@ -424,7 +431,11 @@ const questionHtml = z => {
   <h2 id="question-text">${esc(q.f)}</h2>
   ${done ? `<p class="big res" style="color:var(--${(z.phase === "duel-end" ? z.winner >= 0 : z.guess === 0) ? "ok" : "bad"})">${z.phase === "duel-end" ? (z.winner < 0 ? "Niemand hatte recht" : `${esc(z.players[z.winner].name)} ${esc(z.info.slice(0, 110))}`) : z.guess === 0 ? (z.f[0] === CATEGORIES.length ? "Richtig! Der Weg ins Ziel ist frei" : z.buff.cheese ? `Richtig! ${CHEESE_STEPS} Felder vor` : "Richtig! Du darfst würfeln") : z.guess < 0 ? "Zeit abgelaufen" : "Leider falsch"}</p>`
     : `<div class="time" aria-hidden="true"><i id="time-bar"></i></div>`}
-  <div class="ans">${z.ord.map(i => `<button type="button" data-a="${i}" class="${done ? (i === 0 ? "ok" : z.phase === "result" && i === z.guess ? "no" : "") : ""}" ${done || !isMe(z) || z.removed.includes(i) ? "disabled" : ""} ${!done && z.removed.includes(i) ? `style="visibility:hidden"` : ""}>${esc(q.a[i])}</button>`).join("")}</div>`;
+  <div class="ans">${z.ord.map(i => {
+    const blocked = i > 0 && i === z.blocked && ["question", "result"].includes(z.phase), gone = z.removed.includes(i);
+    const look = done ? (i === 0 ? "ok" : z.phase === "result" && i === z.guess ? "no" : "") : "";
+    return `<button type="button" data-a="${i}" class="${look} ${blocked ? "blocked" : ""}" ${done || !isMe(z) || gone || blocked ? "disabled" : ""} ${!done && gone ? `style="visibility:hidden"` : ""}><span>${esc(q.a[i])}</span>${blocked ? `<em>gesperrt</em>${Board.GUNTHER_RESTING}` : ""}</button>`;
+  }).join("")}</div>`;
 };
 
 let shownId = 0;   // n of the state this browser itself continues
@@ -456,11 +467,11 @@ const show = async (z, g) => {
     if (bot) later(() => cards.length && !z.used && Math.random() < .7 ? playCard(cards[0]) : choose(atGate ? CATEGORIES.length : z.offer[random(3)]), 1500);
     if (standIn) { $("dock").querySelector(".big").innerHTML = `${name} ist nicht da, der Zug wird übersprungen`; later(nextTurn, 2000); }
   } else if (z.phase === "question") {
-    $("dock").innerHTML = `<p class="big">${z.f[0] === CATEGORIES.length ? "Richtig öffnet die Barriere zum Ziel" : z.buff.cheese ? `Richtig heißt ${CHEESE_STEPS} Felder vor` : z.buff.bump ? "Richtig heißt würfeln und rempeln" : z.buff.double ? "Bei richtiger Antwort zählt dein Wurf doppelt" : z.buff.twoDice ? "Richtig heißt mit zwei Würfeln würfeln" : z.buff.atLeast ? `Richtig heißt mindestens eine ${GOOD_ROLL} würfeln` : z.buff.gamble ? `Richtig heißt würfeln, und ab einer ${GOOD_ROLL} zählt es dreifach` : "Richtige Antwort heißt würfeln"}</p>`;
+    $("dock").innerHTML = `<p class="big">${z.blocked > 0 ? "Gunther ruht sich auf einer falschen Antwort aus" : z.f[0] === CATEGORIES.length ? "Richtig öffnet die Barriere zum Ziel" : z.buff.cheese ? `Richtig heißt ${CHEESE_STEPS} Felder vor` : z.buff.bump ? "Richtig heißt würfeln und rempeln" : z.buff.double ? "Bei richtiger Antwort zählt dein Wurf doppelt" : z.buff.twoDice ? "Richtig heißt mit zwei Würfeln würfeln" : z.buff.atLeast ? `Richtig heißt mindestens eine ${GOOD_ROLL} würfeln` : z.buff.gamble ? `Richtig heißt würfeln, und ab einer ${GOOD_ROLL} zählt es dreifach` : "Richtige Antwort heißt würfeln"}</p>`;
     const m = modal(questionHtml(z));
     $("time-bar").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: ANSWER_TIME * 1000, fill: "forwards" });
     m.querySelectorAll("[data-a]").forEach(b => b.onclick = () => me && s === z && answer(+b.dataset.a));
-    if (bot) later(() => { const wrong = [1, 2, 3].filter(i => !z.removed.includes(i)); answer(Math.random() < (z.f[0] === CATEGORIES.length ? .45 : .62) + z.removed.length * .1 ? 0 : wrong[random(wrong.length)]); }, 2500 + random(6500));
+    if (bot) later(() => { const wrong = [1, 2, 3].filter(i => !z.removed.includes(i) && i !== z.blocked); answer(Math.random() < (z.f[0] === CATEGORIES.length ? .45 : .62) + (3 - wrong.length) * .1 ? 0 : wrong[random(wrong.length)]); }, 2500 + random(6500));
     else if (controls(z)) later(() => answer(-1), standIn ? 2000 : ANSWER_TIME * 1000);
   } else if (z.phase === "result") {
     modal(questionHtml(z)); z.guess === 0 ? beep(523, 659, 784) : beep(300, 220);
@@ -501,7 +512,7 @@ const show = async (z, g) => {
     Board.setFocus(z.move.who);
     beep(784, 988);
     $("dock").innerHTML = `<p class="big">${name} ist im Kartenladen</p>`;
-    const m = modal(`<div class="qhead"><h2>Kartenladen</h2><span class="money">${COIN}${p.coins}</span></div><p>${!me ? `${name} sieht sich um.` : full ? `Du hast schon ${MAX_CARDS} Karten, mehr passen nicht auf die Hand.${z.foods.length ? " Futter kannst du trotzdem kaufen." : ""}` : broke ? `Dafür reichen deine Münzen gerade nicht.${p.pos < SHOPS.at(-1)[0] ? " Komm beim nächsten Laden wieder." : ""}` : "Kauf eine Karte. Einsetzen kannst du sie, wenn du wieder dran bist."}${PETS.map((b, i) => z.pets[i].who < 0 && z.pets[i].shop === p.pos && foodOwner(z, i) >= 0 ? ` Der ${b.food.name} ist ausverkauft.` : "").join("")}</p>
+    const m = modal(`<div class="qhead"><h2>Kartenladen</h2><span class="money">${COIN}${p.coins}</span></div><p>${!me ? `${name} sieht sich um.` : full ? `Du hast schon ${MAX_CARDS} Karten, mehr passen nicht auf die Hand.${z.foods.length ? " Futter kannst du trotzdem kaufen." : ""}` : broke ? `Dafür reichen deine Münzen gerade nicht.${p.pos < SHOPS.at(-1)[0] ? " Komm beim nächsten Laden wieder." : ""}` : "Kauf eine Karte. Einsetzen kannst du sie, wenn du wieder dran bist."}${PETS.map((b, i) => z.pets[i].who < 0 && z.pets[i].shop === p.pos && foodOwner(z, i) >= 0 ? ` ${b.food.feminine ? "Die" : "Der"} ${b.food.name} ist ausverkauft.` : "").join("")}</p>
       <div class="goods">${z.foods.map(b => [b, PETS[b].food]).map(([b, f]) => cardHtml(f, `<button type="button" data-w="f${b}" ${!me || p.coins < f.price ? "disabled" : ""}>${COIN}${f.price}</button>`)).join("")}${z.goods.map(k => cardHtml(CARDS[k], `<button type="button" data-w="${k}" ${!me || full || p.coins < CARDS[k].price ? "disabled" : ""}>${COIN}${CARDS[k].price}</button>`)).join("")}</div>
       <button type="button" class="secondary" id="pass" ${me ? "" : "disabled"}>${me ? (z.move.rest ? "Weiterlaufen, ohne zu kaufen" : "Schließen, ohne zu kaufen") : `${name} überlegt …`}</button>`, "shop");
     m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => me && s === z && buy(b.dataset.w[0] === "f" ? b.dataset.w : +b.dataset.w));
@@ -511,7 +522,7 @@ const show = async (z, g) => {
   } else if (z.phase === "pet") {
     const p = z.players[z.move.who], b = PETS[z.pet], has = p.food[z.pet]; Board.setFocus(z.move.who); beep(...b.tones);
     $("dock").innerHTML = `<p class="big">${name} trifft ${b.whom}</p>`;
-    modal(`<div class="big-pet">${Board.petArt[z.pet]}</div><h2>${b.line}</h2><p>${has ? `Fütterst du ${b.whom}, folgt ${z.pet ? "er" : "sie"} dir und ${b.ability}.` : foodOwner(z, z.pet) >= 0 ? `Den einzigen ${b.food.name} hat schon ${esc(z.players[foodOwner(z, z.pet)].name)} gekauft.` : `Dafür brauchst du einen ${b.food.name}. Den gab es im ${1 + SHOPS.findIndex(l => l[0] === z.pets[z.pet].shop)}. Laden für ${b.food.price} Münzen. Auf der Karte hängt dort ein Schild mit dem Futter.`}</p>
+    modal(`<div class="big-pet">${Board.petArt[z.pet]}</div><h2>${b.line}</h2><p>${has ? `Fütterst du ${b.whom}, folgt ${z.pet ? "er" : "sie"} dir und ${b.ability}.` : foodOwner(z, z.pet) >= 0 ? `${b.food.feminine ? "Die einzige" : "Den einzigen"} ${b.food.name} hat schon ${esc(z.players[foodOwner(z, z.pet)].name)} gekauft.` : `Dafür brauchst du ${b.food.feminine ? "eine" : "einen"} ${b.food.name}. ${b.food.feminine ? "Die" : "Den"} gab es im ${1 + SHOPS.findIndex(l => l[0] === z.pets[z.pet].shop)}. Laden für ${b.food.price} Münzen. Auf der Karte hängt dort ein Schild mit dem Futter.`}</p>
       <div class="acts">${has ? `<button type="button" class="go" id="feed" ${me ? "" : "disabled"}>${b.food.name} füttern</button>` : ""}<button type="button" class="secondary" id="pass" ${me ? "" : "disabled"}>${me ? (z.move.rest ? "Weiterlaufen" : "Schließen") : `${name} überlegt …`}</button></div>`, "win");
     if ($("feed")) $("feed").onclick = () => me && s === z && feed(true);
     $("pass").onclick = () => me && s === z && feed(false);
@@ -603,7 +614,7 @@ const rulesHtml = () => `<details id="rules"><summary>Spielregeln und Felder</su
       <li><i style="background:#7d3f98">L</i>Läden am Wegrand: Läufst du vorbei, kannst du mit deinen Münzen eine Karte kaufen und sie später einsetzen.</li>
       <li>Schätzfragen: Jede ${ESTIMATE_EVERY}. Frage schätzen alle eine Zahl. Wer am nächsten dran ist, gewinnt. Bei Gleichstand zählt die schnellere Antwort.</li>
       <li>Heiliger Hessischer Handkäse: liegt selten im Laden und bringt dich bei einer richtigen Antwort ${CHEESE_STEPS} Felder vor.</li>
-      <li>Begleiter: Die Kuh und der Hund Benny stehen in jeder Partie auf anderen Feldern. Maiskolben und Hunderiegel gibt es in einem Laden davor, dort hängt ein Schild mit dem Futter. Jedes Futter gibt es nur einmal pro Partie. Wer einen Begleiter füttert, dem folgt er. ${PETS.map(b => `${b.who} ${b.ability}.`).join(" ")}</li>
+      <li>Begleiter: Die Kuh, der Hund Benny und die alte Bartagame Gunther stehen in jeder Partie auf anderen Feldern. Maiskolben, Hunderiegel und Steppengrille gibt es in einem Laden davor, dort hängt ein Schild mit dem Futter. Jedes Futter gibt es nur einmal pro Partie. Wer einen Begleiter füttert, dem folgt er. ${PETS.map(b => `${b.who} ${b.ability}.`).join(" ")}</li>
       <li>Münzduell: Landest du nach deinem Wurf auf dem Feld eines Gegners, setzt jeder dort ${STAKE} Münzen. Wer weniger hat, setzt alles. Die schnellste richtige Antwort bekommt die Einsätze der anderen. Wer keine Münzen hat, macht nicht mit.</li>
       <li>Zu dritt oder zu viert: Karten wie Rundfunkbeitrag und Schienenersatzverkehr setzt du gegen einen Mitspieler deiner Wahl ein. „Passat, linke Spur“ und Benny treffen jeden, den du überholst.</li>
       <li>Barriere: Kurz vor dem Ziel bleibt jeder stehen. Ab dem nächsten Zug bekommst du dort eine schwere Frage. Richtig heißt Sieg, falsch heißt warten bis zum nächsten Zug.</li>

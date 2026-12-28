@@ -33,14 +33,14 @@ const Board = (() => {
   const setGate = open => { $("gate-bars").style.display = open ? "none" : ""; };
   // Sign with the food above the shop while the pet is still hungry
   const foodIcon = n => `fill="none" stroke="${PETS[n].food.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${PETS[n].food.icon}"/>`;
-  const drawSigns = () => { $("signs").innerHTML = pets.map((t, n) => { if (t.who >= 0 || t.gone) return ""; const l = SHOPS.findIndex(x => x[0] === t.shop), [x, y] = stalls[l], beside = pets.some((v, m) => m !== n && v.who < 0 && !v.gone && v.shop === t.shop) ? (n ? 21 : -21) : 0;
+  const drawSigns = () => { $("signs").innerHTML = pets.map((t, n) => { if (t.who >= 0 || t.gone) return ""; const l = SHOPS.findIndex(x => x[0] === t.shop), [x, y] = stalls[l], neighbour = pets.findIndex((v, m) => m !== n && v.who < 0 && !v.gone && v.shop === t.shop), beside = neighbour < 0 ? 0 : neighbour < n ? 21 : -21;
     return `<g transform="translate(${r1(x + beside)} ${r1(y - 92)})"><path d="M-5 14 0 22 5 14H10Q19 14 19 5V-11Q19-20 10-20H-10Q-19-20-19-11V5Q-19 14-10 14Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-12 -15)" ${foodIcon(n)}</g></g>`; }).join(""); };
   const setPets = t => { pets = t; PET_ART.forEach((_, n) => { const g = $("pet" + n); g.style.display = t[n] ? "" : "none"; g.querySelector(".hunger").style.display = t[n]?.who < 0 ? "" : "none"; }); drawSigns(); draw(); };
   const piece = (id, art) => `<svg id="${id}" class="piece" viewBox="-60 -130 120 150">${art}</svg>`;
   const setFigures = f => {
     figs = f; if (positions.length !== f.length) positions = f.map(() => 0);
     pieces.innerHTML = f.map((n, i) => piece("pawn" + i, `<ellipse cx="8" cy="3" rx="32" ry="11" fill="#1c1408" opacity=".4"/><ellipse rx="29" ry="10" fill="${COLORS[i]}" stroke="#e3b75a" stroke-width="3"/><g transform="translate(0 2)scale(.92)">${FIGURES[n].icon}</g>`)).join("")
-      + PET_ART.map((t, n) => piece("pet" + n, `<ellipse cx="6" cy="0" rx="32" ry="7" fill="#1c1408" opacity=".35"/>${t.svg}<g class="hunger" transform="translate(0 ${n ? 16 : 0})"><path d="M-4-80 2-88H-8Q-20-88-20-100T-8-112H12Q24-112 24-100T12-88H8Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-10 -112)" ${foodIcon(n)}</g></g>`)).join("");
+      + PET_ART.map((t, n) => piece("pet" + n, `<ellipse cx="6" cy="0" rx="32" ry="7" fill="#1c1408" opacity=".35"/>${t.svg}<g class="hunger" transform="translate(${n === 2 ? -18 : 0} ${t.bubble})"><path d="M-4-80 2-88H-8Q-20-88-20-100T-8-112H12Q24-112 24-100T12-88H8Z" fill="#fffaf0" stroke="#e3b75a" stroke-width="2"/><g transform="translate(-10 -112)" ${foodIcon(n)}</g></g>`)).join("");
     setPets(pets);
   };
 
@@ -97,7 +97,7 @@ const Board = (() => {
 
   measure(); setFigures(figs); setCam(target());
   return {
-    FIGURES, portrait, petArt, setPets, petSpot: i => petSpots[i], setGate, setFigures, walk,
+    FIGURES, GUNTHER_RESTING, portrait, petArt, setPets, petSpot: i => petSpots[i], setGate, setFigures, walk,
     isPortrait() { measure(); return isPortrait(); },
     setScenery({ land, motion }) { $("land").innerHTML = land; $("motion").innerHTML = motion; },
     setPositions(o, w = []) { walkId++; halt(); positions = [...o]; setHidden(w); },

@@ -7,11 +7,14 @@ const SHOPS = [[7, 1], [16, 1], [24, -1], [33, -1], [41, 1]];
 // Each food exists only once per game. A pet follows whoever feeds it.
 const COW_BONUS = 2;   // what the cow adds to a roll, with a 50 % chance
 const BENNY_FIND = 3, BENNY_LOOT = 3;   // coins for sniffing and for overtaking
+const GUNTHER_CHANCE = .33;   // that Gunther rests on a wrong answer and so blocks it
 const PETS = [
   { name: "Kuh", who: "Die Kuh", whom: "die Kuh", shout: "Muh!", tones: [196, 165, 220], line: "Muh! Ich habe Hunger.", ability: `gibt dir bei jedem Wurf mit 50 % Chance +${COW_BONUS}`,
     food: { name: "Maiskolben", price: 8, color: "#a16207", text: "Futter für die Kuh, nur einmal da. Fütterst du sie, folgt sie dir und hilft beim Würfeln.", icon: "M12 2q5 4 4 11-1 5-4 6-3-1-4-6Q7 6 12 2M9 7h6M8.5 11h7M9 15h6M12 3v15M12 22q-8-2-8-10 4 1 5 5M12 22q8-2 8-10-4 1-5 5" } },
   { name: "Benny", who: "Benny", whom: "Benny", shout: "Wuff!", tones: [523, 392, 523], line: "Wuff! Hast du was Leckeres?", ability: `erschnüffelt bei jedem Wurf mit 50 % Chance ${BENNY_FIND} Münzen und klaut jedem Gegner beim Überholen ${BENNY_LOOT} Münzen`,
     food: { name: "Hunderiegel", price: 5, color: "#9a3412", text: "Futter für Benny, nur einmal da. Fütterst du ihn, folgt er dir und besorgt dir Münzen.", icon: "M5 15 15 5l4 4L9 19zM8 12l4 4M11 9l4 4M3 17l4 4M17 3l4 4" } },
+  { name: "Gunther", who: "Gunther", whom: "Gunther", shout: "Fauch!", tones: [147, 131, 110], line: "Hrrm. Alte Echsen haben auch Hunger.", ability: `legt sich bei deinen Fragen mit ${Math.round(GUNTHER_CHANCE * 100)} % Chance auf eine falsche Antwort und sperrt sie`,
+    food: { name: "Steppengrille", feminine: true, price: 4, color: "#4d7c0f", text: "Futter für Gunther, nur einmal da. Fütterst du ihn, folgt er dir und legt sich auf falsche Antworten.", icon: "M3 15q5-5 12-4 5 0 5 3t-5 3H7q-3 0-4-2M8 12l3-7 4 12M6 17l-2 3M10 17l-1 3M18 11q0-5 4-6M17 14h.01" } },
 ];
 const PET_FROM = 11, PET_TO = 40;   // not on the first or last 10 fields
 // Everybody stops at the gate. Only a correct answer to a hard question leads from there to the goal.

@@ -89,7 +89,7 @@ const Net = !window.RTCPeerConnection ? null : (() => {
   const callHost = () => {
     if (!peer?.open || line?.open) return;
     lastSeen = Date.now(); later(retry, 16000);
-    listen(peer.connect("quizparty2-" + code, { reliable: true, serialization: "json" }));
+    listen(peer.connect("quizparty3-" + code, { reliable: true, serialization: "json" }));
   };
   const retry = () => {
     hangUp(); joined = false; attempt++;
@@ -106,7 +106,7 @@ const Net = !window.RTCPeerConnection ? null : (() => {
     try { await loadLibrary(); } catch { if (l === run && !line?.open) { handlers.connected?.(false, ++attempt); later(start, 3000); } return; }
     if (l !== run) return;
     const before = peer; peer = null; before?.destroy();
-    const p = peer = room ? new Peer("quizparty2-" + code, PEER) : new Peer(PEER);
+    const p = peer = room ? new Peer("quizparty3-" + code, PEER) : new Peer(PEER);
     p.on("open", () => { if (p !== peer) return; if (room) { attempt = 0; handlers.ready?.(); } else callHost(); });
     p.on("connection", c => { if (p === peer && room) acceptGuest(c); });
     p.on("disconnected", () => p === peer && !p.destroyed && later(() => p === peer && !p.destroyed && p.disconnected && p.reconnect(), 1500));

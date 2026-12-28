@@ -3,7 +3,7 @@ const assert = require("node:assert"), { read, between } = require("./load.cjs")
 const games = +process.argv[2] || 300, knowledge = .68, game = read("game.js");
 const cut = (from, to) => between(game, from, to);
 
-const simulate = new Function("knowledge", `${read("questions.js")}\n${read("cards.js")}
+const simulate = new Function("knowledge", "assert", `${read("questions.js")}\n${read("cards.js")}
 const random = n => Math.floor(Math.random() * n), shuffle = list => { list = [...list]; for (let i = list.length - 1; i > 0; i--) { const j = random(i + 1); [list[i], list[j]] = [list[j], list[i]]; } return list; };
 const Board = { petSpot: i => [i * 60, (i * 37) % 500] }, beep = () => {}, localStorage = 0, writeStore = () => {}, session = { mode: "local" };
 let s, seen = [], turnTimer = 0, watch;
@@ -19,8 +19,9 @@ const steps = {
     choose(p.pos >= GATE ? CATEGORIES.length : s.offer[0]);
   },
   question() {
-    const chance = (s.f[0] === CATEGORIES.length ? knowledge - .2 : knowledge) + s.removed.length * .12;
-    answer(Math.random() < chance ? 0 : [1, 2, 3].find(i => !s.removed.includes(i)));
+    const wrong = [1, 2, 3].filter(i => !s.removed.includes(i) && i !== s.blocked), chance = (s.f[0] === CATEGORIES.length ? knowledge - .2 : knowledge) + (3 - wrong.length) * .12;
+    assert(wrong.length, "No wrong answer left");
+    answer(Math.random() < chance ? 0 : wrong[0]);
   },
   result() {
     if (s.guess !== 0) return nextTurn();
@@ -49,12 +50,15 @@ return (count, observer) => {
   watch = observer; s = newGame(["A", "B", "C", "D"].slice(0, count).map((name, fig) => ({ name, fig })), 0);
   for (let n = 0; s.phase !== "end" && n < 3000; n++) steps[s.phase](s.players[actor(s)]);
   return s;
-};`)(knowledge);
+};`)(knowledge, assert);
 
 for (const count of [2, 3, 4]) {
   let turns = 0, income = 0;
   for (let i = 0; i < games; i++) {
     const end = simulate(count, (before, now) => {
+      if (now.phase === "shop") assert(now.goods.length >= 1 && now.goods.length + now.foods.length === 3, "Wrong goods in the shop");
+      now.pets.forEach(p => assert(p.shop < p.field));
+      assert.equal(now.pets.length, 3);
       now.players.forEach((p, k) => {
         assert(p.coins >= 0 && p.cards.length <= 3 && p.pos >= 0 && p.pos !== 49, `Impossible state in ${now.phase}`);
         income += Math.max(0, p.coins - before.players[k].coins);

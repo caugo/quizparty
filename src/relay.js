@@ -8,8 +8,8 @@ const Relay = !window.WebSocket || !window.crypto?.subtle ? null : (() => {
   // The channel name and the key are derived from the lobby code
   const deriveSecrets = async code => {
     const k = await crypto.subtle.importKey("raw", raw.encode(code), "PBKDF2", false, ["deriveBits"]);
-    const b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: raw.encode("quizparty2"), iterations: 200000 }, k, 384));
-    return { channel: "quizparty2/" + Array.from(b.slice(0, 16), n => n.toString(16).padStart(2, "0")).join(""), key: await crypto.subtle.importKey("raw", b.slice(16), "AES-GCM", false, ["encrypt", "decrypt"]) };
+    const b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: raw.encode("quizparty3"), iterations: 200000 }, k, 384));
+    return { channel: "quizparty3/" + Array.from(b.slice(0, 16), n => n.toString(16).padStart(2, "0")).join(""), key: await crypto.subtle.importKey("raw", b.slice(16), "AES-GCM", false, ["encrypt", "decrypt"]) };
   };
   const encrypt = async (key, m) => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, raw.encode(JSON.stringify(m)))), out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12); return out; };
   const decrypt = async (key, b) => JSON.parse(text.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12))));

@@ -35,6 +35,7 @@ const positions = players => players.map(p => p.pos), money = players => players
   assert.deepEqual([0, 1, 2].map(r => roll("Nougat Crossong", [r])), [4, 5, 6]);
   assert.deepEqual([0, 1, 2, 3, 4, 5].map(r => roll("Pudding mit Gabel", [r])), [1, 1, 1, 12, 15, 18]);
   assert.equal(roll("Pudding mit Gabel", [2, 0], { cow: true }), 1);
+  assert.equal(roll("Pudding mit Gabel", [5, 0], { cow: true }), 20);   // the bonus of the cow is not tripled
   assert.equal(roll("Pudding mit Gabel", [3], { slowed: true }), 6);
 }
 
@@ -85,4 +86,16 @@ for (let i = 0; i < 60000; i++) {
   players = [player(25, 0), player(26, 2), player(27, 9), player(28, 9)]; walk = advance(players, 0, 3, "question", true);
   assert.deepEqual([positions(players), walk.bumped, walk.loot], [[28, 24, 25, 26], [1, 2, 3], 8]);
 }
-console.log("rules ok");
+// ---------- Pets: three places, every shop before its pet, no more than two foods in one shop ----------
+(async () => {
+  const { buildScenery } = await import("../tools/scenery.mjs");
+  const { petSpots } = buildScenery(load(read("cards.js"), "GOAL", "GATE", "SHOPS", "BLUE_COINS", "RED_COINS", "fieldKind"));
+  const random = n => Math.floor(Math.random() * n), shuffle = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+  const place = new Function("random", "shuffle", "Board", `${read("cards.js")} ${between(read("game.js"), "const placePets =", "const newGame =")} return placePets;`)(random, shuffle, { petSpot: i => petSpots[i] });
+  for (let i = 0; i < 20000; i++) {
+    const pets = place();
+    assert.equal(pets.length, 3);
+    pets.forEach(p => assert(p.shop < p.field && p.field >= 11 && p.field <= 40 && pets.filter(o => o.shop === p.shop).length <= 2));
+  }
+  console.log("rules ok");
+})();
