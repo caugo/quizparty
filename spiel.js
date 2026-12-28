@@ -178,7 +178,16 @@ const wuerfle = () => {
 };
 // Jedes Futter gibt es pro Partie nur einmal. Wer es trägt, hat es den anderen weggekauft.
 const futterBei = (z, b) => z.sp.findIndex(p => p.futter[b]);
+// Auf einem blauen Feld gibt es immer zuerst die Münzen. Erst danach kommen Laden, Begleiter oder Münzduell.
+const muenzfeld = () => {
+  const l = s.lauf, sp = structuredClone(s.sp), p = sp[l.wer];
+  if (l.art !== "frage" || l.rest || l.bezahlt || p.pos >= ZIEL || feldArt(p.pos) !== "blau") return false;
+  p.muenzen += BLAU; setze({ phase: "feld", art: "blau", delta: BLAU, sp, lauf: { ...l, bezahlt: true } });
+  return true;
+};
+const nachFeld = () => s.art === "blau" ? nachLauf() : weiter();
 const nachLauf = () => {
+  if (muenzfeld()) return;
   const p = s.sp[s.lauf.wer], tier = s.begl.findIndex(b => b.wer < 0 && b.feld === p.pos);
   if (p.pos >= ZIEL || !s.lauf.halt) angekommen();
   else if (tier >= 0) setze({ phase: "tier", tier });
@@ -208,10 +217,11 @@ const angekommen = (neu = s.sp) => {   // Feldwirkung, wenn man nach einer Kateg
   const sp = structuredClone(neu), p = sp[s.dran], artF = feldArt(p.pos);
   if (sp.some(p => p.pos >= ZIEL) || s.lauf.art === "duell") return weiter(sp);
   if (s.lauf.art === "karte") return p.pos >= TOR ? weiter(sp) : setze({ phase: "wahl", sp });   // die schwere Frage kommt erst im nächsten Zug
-  const treffen = aktiv(sp).filter(i => sp[i].pos === p.pos && sp[i].muenzen > 0);   // Münzduell statt Feldwirkung, sobald mindestens zwei auf dem Feld Münzen haben
+  const treffen = aktiv(sp).filter(i => sp[i].pos === p.pos && sp[i].muenzen > 0);   // Münzduell, sobald mindestens zwei auf dem Feld Münzen haben
   if (p.pos && treffen.length > 1 && treffen.includes(s.dran)) return setze({ phase: "karte", ev: MUENZDUELL, mit: treffen, einsatz: sp.map((p, i) => treffen.includes(i) ? Math.min(EINSATZ, p.muenzen) : 0), schaetz: null, sp });
   if (artF === "gruen") { const stapel = EREIGNISSE.flatMap((e, i) => !e.geht || aktiv(sp).every(w => e.geht(sp[w], andere(sp, w).map(i => sp[i]))) ? Array(e.gew).fill(i) : []); return setze({ phase: "karte", mit: aktiv(sp), ev: stapel[zufall(stapel.length)], sp, ...(schaetzDran() ? zieheSchaetz() : { schaetz: null }) }); }
-  const delta = artF === "blau" ? BLAU : -Math.min(ROT, p.muenzen);
+  if (artF === "blau") return weiter(sp);   // die Münzen gab es schon in muenzfeld
+  const delta = -Math.min(ROT, p.muenzen);
   p.muenzen += delta; setze({ phase: "feld", art: artF, delta, sp });
 };
 const kaeseLauf = () => {   // Handkäse: feste Schritte statt eines Wurfs
@@ -488,7 +498,7 @@ const zeige = async (z, g) => {
     const n = Math.abs(z.delta), rot = z.art === "rot";
     modal(""); Brett.setFokus(z.dran); Brett.ruf(z.dran, (rot ? "−" : "+") + n, rot ? "#a8242f" : "#1f5fae"); rot ? piep(330, 247) : piep(988, 1319);
     $("dock").innerHTML = `<p class="big">${rot ? (n ? `Rotes Feld: ${name} verliert ${n} Münzen` : `Rotes Feld, aber ${name} hat keine Münzen`) : `Blaues Feld: ${name} bekommt ${n} Münzen`}</p>`;
-    await pause(1500); if (g === gen && steuere(z) && s === z) weiter();
+    await pause(1500); if (g === gen && steuere(z) && s === z) nachFeld();
   } else if (z.phase === "laden") {
     const p = z.sp[z.lauf.wer], voll = p.karten.length >= MAXKARTEN, arm = !z.essen.some(b => BEGLEITER[b].futter.preis <= p.muenzen) && !voll && z.ware.every(k => KARTEN[k].preis > p.muenzen);
     Brett.setFokus(z.lauf.wer);
@@ -608,7 +618,7 @@ const MODI = [["lokal", "Zu zweit am Gerät"], ["bot", "Gegen Computer"], ["onli
 const spieler = i => ({ name: (menue.namen[i] || "").trim().slice(0, 16) || `Spieler ${i + 1}`, fig: menue.figs[i] });
 const regeln = () => `<details id="regeln"><summary>Spielregeln und Felder</summary><ul>
       <li>Wähle eine Kategorie. Bei einer richtigen Antwort würfelst du und läufst so viele Felder vor. Bei einer falschen bleibst du stehen.</li>
-      <li><i style="background:#1f5fae">+${BLAU}</i>Blau: Du bekommst ${BLAU} Münzen.</li>
+      <li><i style="background:#1f5fae">+${BLAU}</i>Blau: Du bekommst ${BLAU} Münzen, immer bevor dort etwas anderes passiert.</li>
       <li><i style="background:#a8242f">−${ROT}</i>Rot: Du verlierst ${ROT} Münzen.</li>
       <li><i style="background:#1f7a4d">!</i>Grün: Ereigniskarte. Alle bekommen dieselbe Frage, die schnellste richtige Antwort gewinnt.</li>
       <li><i style="background:#7d3f98">L</i>Läden am Wegrand: Läufst du vorbei, kannst du mit deinen Münzen eine Karte kaufen und sie später einsetzen.</li>
