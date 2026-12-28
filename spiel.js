@@ -698,7 +698,7 @@ const hoerer = code => ({
     }
     const w = document.querySelector(".warte"); if (!w) return;
     w.textContent = sitz ? "Verbindung wird aufgebaut" : "Warte auf den Gastgeber";
-    if (n >= 3 && !$("mueh")) w.insertAdjacentHTML("afterend", `<p class="note" id="mueh">${sitz?.ich === 0 ? "Das dauert länger als sonst. Prüfe deine Internetverbindung." : "Wer die Lobby eröffnet hat, muss das Spiel geöffnet haben. Klappt es trotzdem nicht, geht alle ins selbe WLAN, denn manche Mobilfunknetze blockieren die direkte Verbindung."}</p>`);
+    if (n >= 3 && !$("mueh")) w.insertAdjacentHTML("afterend", `<p class="note" id="mueh">${sitz?.ich === 0 ? "Das dauert länger als sonst. Prüfe deine Internetverbindung." : "Wer die Lobby eröffnet hat, muss das Spiel geöffnet haben. Klappt es trotzdem nicht, ladet beide die Seite neu und schaltet VPN und Werbeblocker kurz aus."}</p>`);
   },
   bereit: () => { if (sitz?.wartet && sitz.ich === 0) { $("mueh")?.remove(); document.querySelector(".warte")?.replaceChildren("Warte auf deine Freunde"); zeigeRunde(runde); } },
   ende: grund => {

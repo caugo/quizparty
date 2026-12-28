@@ -8,7 +8,7 @@ const Netz = window.claude || !window.RTCPeerConnection ? null : (() => {
   const raumKey = c => "qp-raum-" + c, tokenKey = c => "qp-lobby-" + c;
   try { for (const k of Object.keys(localStorage)) if (/^qp-(raum|lobby)-/.test(k) && !(Date.now() - lies(k)?.at < TAG)) localStorage.removeItem(k); } catch {}
 
-  let code = null, auf = {}, raum = null, wer = null, peer = null, leitung = null, leitungen = [], zuletzt = 0, versuch = 0, uhr = 0, lauf = 0, drin = false, schloss = null, fertig = null;
+  let code = null, auf = {}, raum = null, wer = null, peer = null, leitung = null, leitungen = [], anrufe = [], umwege = [], umwegUhr = 0, umwegZuerst = false, lausche = null, zuletzt = 0, versuch = 0, uhr = 0, lauf = 0, drin = false, schloss = null, fertig = null;
   const bibliothek = () => fertig ??= new Promise((ja, nein) => { const s = document.createElement("script"); s.src = "peerjs.min.js"; s.onload = ja; s.onerror = () => { fertig = null; nein(new Error("PeerJS")); }; document.head.append(s); });
   const sende = (l, m) => { try { if (l?.open) l.send(JSON.stringify(m)); } catch {} };
   const melde = m => { const a = auf; setTimeout(() => a === auf && a[m.t]?.(m), 0); };
@@ -62,12 +62,15 @@ const Netz = window.claude || !window.RTCPeerConnection ? null : (() => {
   };
 
   // ---------- Gast: verbindet sich mit dem Gastgeber ----------
-  const rufeAn = () => {
-    if (!peer?.open || leitung?.open) return;
-    leitung?.close();
-    const l = leitung = peer.connect("quizparty-" + code, { reliable: true, serialization: "json" });
-    zuletzt = Date.now(); spaeter(nochmal, 12000);
-    l.on("open", () => { if (l !== leitung) return; clearTimeout(uhr); versuch = 0; zuletzt = Date.now(); auf.verbunden?.(true); if (wer) hallo(); });
+  // Zuerst wird direkt angerufen. Klappt das nicht bald, kommt der Umweg über einen Vermittler dazu. Die erste offene Leitung gewinnt.
+  const hoere = l => {
+    anrufe.push(l);
+    l.on("open", () => {
+      if (leitung?.open || !anrufe.includes(l)) return l.close();
+      leitung = l; umwegZuerst = umwege.includes(l); clearTimeout(uhr); clearTimeout(umwegUhr);
+      const rest = anrufe.filter(x => x !== l); anrufe = [l]; rest.forEach(x => x.close());
+      versuch = 0; zuletzt = Date.now(); auf.verbunden?.(true); if (wer) hallo();
+    });
     l.on("data", roh => {
       if (l !== leitung) return;
       zuletzt = Date.now(); let m; try { m = JSON.parse(roh); } catch { return; }
@@ -78,35 +81,46 @@ const Netz = window.claude || !window.RTCPeerConnection ? null : (() => {
       if (m.t === "raum") drin = true;
       auf[m.t]?.(m);
     });
-    l.on("close", () => l === leitung && nochmal()); l.on("error", () => l === leitung && nochmal());
+    const weg = () => { if (l === leitung) return nochmal(); if (!anrufe.includes(l)) return; anrufe = anrufe.filter(x => x !== l); if (!umwege.includes(l)) nimmUmweg(); };
+    l.on("close", weg); l.on("error", weg);
+  };
+  const nimmUmweg = () => { clearTimeout(umwegUhr); if (!Umweg || raum || !code || leitung?.open || umwege.length) return; umwege = Umweg.gast(code); umwege.forEach(hoere); };
+  const planeUmweg = () => { clearTimeout(umwegUhr); if (!raum) umwegUhr = setTimeout(nimmUmweg, umwegZuerst ? 0 : 5000); };
+  const legeAuf = () => { clearTimeout(umwegUhr); const alt = [...anrufe, leitung]; anrufe = []; umwege = []; leitung = null; alt.forEach(l => l?.close()); };
+  const rufeAn = () => {
+    if (!peer?.open || leitung?.open) return;
+    zuletzt = Date.now(); spaeter(nochmal, 16000);
+    hoere(peer.connect("quizparty-" + code, { reliable: true, serialization: "json" }));
   };
   const nochmal = () => {
-    const alt = leitung; leitung = null; drin = false; alt?.close(); versuch++;
-    auf.verbunden?.(false, versuch); spaeter(() => peer?.open ? rufeAn() : starte(), Math.min(5000, 800 * versuch));
+    legeAuf(); drin = false; versuch++;
+    auf.verbunden?.(false, versuch); planeUmweg(); spaeter(() => peer?.open ? rufeAn() : starte(), Math.min(5000, 800 * versuch));
   };
   const hallo = () => sende(leitung, { t: "hallo", ...wer });
   const beende = grund => { const a = auf; api.verlasse(true); a.ende?.(grund); };
 
   // ---------- Vermittlung ----------
+  // Eigene Liste, weil die TURN-Server aus der PeerJS-Vorgabe nicht mehr antworten. Für schwierige Netze gibt es stattdessen den Umweg.
+  const PEER = { debug: 0, config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }] } };
   const starte = async () => {
     const l = lauf;
-    try { await bibliothek(); } catch { if (l === lauf) { auf.verbunden?.(false, ++versuch); spaeter(starte, 3000); } return; }
+    try { await bibliothek(); } catch { if (l === lauf && !leitung?.open) { auf.verbunden?.(false, ++versuch); spaeter(starte, 3000); } return; }
     if (l !== lauf) return;
     const alt = peer; peer = null; alt?.destroy();
-    const p = peer = raum ? new Peer("quizparty-" + code, { debug: 0 }) : new Peer({ debug: 0 });
+    const p = peer = raum ? new Peer("quizparty-" + code, PEER) : new Peer(PEER);
     p.on("open", () => { if (p !== peer) return; if (raum) { versuch = 0; auf.bereit?.(); } else rufeAn(); });
     p.on("connection", c => { if (p === peer && raum) empfangeGast(c); });
     p.on("disconnected", () => p === peer && !p.destroyed && spaeter(() => p === peer && !p.destroyed && p.disconnected && p.reconnect(), 1500));
     p.on("error", e => {
       if (p !== peer) return;
-      if (e.type === "peer-unavailable") return nochmal();   // Gastgeber gerade nicht erreichbar
+      if (e.type === "peer-unavailable") { if (leitung?.open) return; nimmUmweg(); auf.verbunden?.(false, versuch + 1); return spaeter(nochmal, 7000); }   // Gastgeber gerade nicht erreichbar
       if (leitung?.open) return;                             // Die direkte Leitung lebt auch ohne Vermittlung weiter
       if (["unavailable-id", "network", "server-error", "socket-error", "socket-closed", "ssl-unavailable"].includes(e.type)) { auf.verbunden?.(false, ++versuch); spaeter(starte, Math.min(8000, 1200 * versuch)); }
     });
   };
   const pruefe = () => {
-    if (!code || !peer) return;
-    if (peer.disconnected && !peer.destroyed) try { peer.reconnect(); } catch {}
+    if (!code) return;
+    if (peer?.disconnected && !peer.destroyed) try { peer.reconnect(); } catch {}
     if (raum) { leitungen.forEach(l => l && Date.now() - (l.zuletzt || 0) > 14000 && l.close()); return; }
     if (!leitung?.open) return;
     if (Date.now() - zuletzt > 14000) nochmal(); else sende(leitung, { t: "ping" });
@@ -130,6 +144,7 @@ const Netz = window.claude || !window.RTCPeerConnection ? null : (() => {
       const frei = r?.sitze && await sperre(raumKey(c));
       if (l !== lauf) { frei?.(); return false; }
       if (frei) { schloss = frei; raum = r; } else if (r) auf.selberBrowser?.();
+      if (raum) lausche = Umweg?.wirt(code, empfangeGast); else planeUmweg();
       starte();
       return frei ? !!raum.sitze[0] : !!lies(tokenKey(c));
     },
@@ -158,6 +173,7 @@ const Netz = window.claude || !window.RTCPeerConnection ? null : (() => {
     antwort: d => raum ? verarbeite(0, { t: "antwort", d }) : drin && sende(leitung, { t: "antwort", d }),
     verlasse(behalten) {
       lauf++; clearTimeout(uhr); if (code && !behalten) { if (raum) merke(raumKey(code), null); merke(tokenKey(code), null); }
+      legeAuf(); lausche?.(); lausche = null; umwegZuerst = false;
       const p = peer; peer = leitung = raum = wer = code = null; leitungen = []; auf = {}; drin = false; versuch = 0; p?.destroy(); schloss?.(); schloss = null;
     },
     link: c => `${location.origin}${location.pathname}?lobby=${c}`,
